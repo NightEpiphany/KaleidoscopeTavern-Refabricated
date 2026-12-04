@@ -2,7 +2,7 @@ package com.github.ysbbbbbb.kaleidoscopetavern.compat.rrv.pressing_tub;
 
 import cc.cassian.rrv.api.recipe.ReliableClientRecipe;
 import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
-import cc.cassian.rrv.common.recipe.inventory.RecipeViewMenu;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
 import cc.cassian.rrv.common.recipe.inventory.SlotContent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -27,17 +27,17 @@ public class PressingTubViewRecipe implements ReliableClientRecipe {
         return PressingTubViewType.INSTANCE;
     }
 
+    @SuppressWarnings("deprecation")
+    @Override
+    public void addSlots(SlotPlacementDefinition builder) {
+        builder.addItemSlot(SlotContent.of(this.input.items().map(s -> s.value().getDefaultInstance().copyWithCount(8)).toList()), 23, 13);
+        builder.addItemSlot(SlotContent.of(Ingredient.of(Items.BUCKET)), 66, 4);
+        builder.addItemSlot(SlotContent.of(this.result), 92, 26);
+    }
+
     @Override
     public Identifier getId() {
         return this.id;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public void bindSlots(RecipeViewMenu.SlotFillContext slotFillContext) {
-        slotFillContext.bindSlot(0, SlotContent.of(this.input.items().map(s -> s.value().getDefaultInstance().copyWithCount(8)).toList()));
-        slotFillContext.bindSlot(1, SlotContent.of(Ingredient.of(Items.BUCKET)));
-        slotFillContext.bindSlot(2, this.result);
     }
 
     @Override
