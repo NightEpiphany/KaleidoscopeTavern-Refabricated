@@ -2,7 +2,7 @@ package com.github.ysbbbbbb.kaleidoscopetavern.compat.rrv.barrel;
 
 import cc.cassian.rrv.api.recipe.ReliableClientRecipe;
 import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
-import cc.cassian.rrv.common.recipe.inventory.RecipeViewMenu;
+import cc.cassian.rrv.api.recipe.SlotPlacementDefinition;
 import cc.cassian.rrv.common.recipe.inventory.SlotContent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -32,21 +32,21 @@ public class BarrelViewRecipe implements ReliableClientRecipe {
         return BarrelViewType.INSTANCE;
     }
 
+    @SuppressWarnings("deprecation")
+    @Override
+    public void addSlots(SlotPlacementDefinition builder) {
+        var bucket = this.ingredients.getFirst().items().map(s -> s.value().getDefaultInstance().copyWithCount(4)).toList();
+        builder.addItemSlot(SlotContent.of(bucket), 10, 2);
+        for (int i = 1; i < this.ingredients.size(); i++) {
+            builder.addItemSlot(SlotContent.of(this.ingredients.get(i).items().map(s -> s.value().getDefaultInstance().copyWithCount(16)).toList()), 30 + 18 * (i - 1), 2);
+        }
+        builder.addItemSlot(SlotContent.of(this.carrier), 84, 110);
+        builder.addItemSlot(SlotContent.of(this.result.create().copyWithCount(16)), 147, 79);
+    }
+
     @Override
     public Identifier getId() {
         return this.id;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public void bindSlots(RecipeViewMenu.SlotFillContext slotFillContext) {
-        var bucket = this.ingredients.getFirst().items().map(s -> s.value().getDefaultInstance().copyWithCount(4)).toList();
-        slotFillContext.bindSlot(0, SlotContent.of(bucket));
-        for (int i = 1; i < this.ingredients.size(); i++) {
-            slotFillContext.bindSlot(i, SlotContent.of(this.ingredients.get(i).items().map(s -> s.value().getDefaultInstance().copyWithCount(16)).toList()));
-        }
-        slotFillContext.bindSlot(5, this.carrier);
-        slotFillContext.bindSlot(6, SlotContent.of(this.result.create().copyWithCount(16)));
     }
 
     @Override
