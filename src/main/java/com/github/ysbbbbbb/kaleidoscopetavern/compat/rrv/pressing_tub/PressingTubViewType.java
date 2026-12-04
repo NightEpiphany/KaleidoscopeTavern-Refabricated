@@ -1,7 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.compat.rrv.pressing_tub;
 
 import cc.cassian.rrv.api.recipe.ReliableClientRecipeType;
-import cc.cassian.rrv.common.recipe.inventory.RecipeViewMenu;
 import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModItems;
 import net.minecraft.network.chat.Component;
@@ -34,18 +33,6 @@ public class PressingTubViewType implements ReliableClientRecipeType {
     @Override
     public @Nullable Identifier getGuiTexture() {
         return Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "textures/gui/eiv/pressing_tub.png");
-    }
-
-    @Override
-    public int getSlotCount() {
-        return 3;
-    }
-
-    @Override
-    public void placeSlots(RecipeViewMenu.SlotDefinition slotDefinition) {
-        slotDefinition.addItemSlot(0, 23, 13); // ingredient
-        slotDefinition.addItemSlot(1, 66, 4); // bucket
-        slotDefinition.addItemSlot(2, 92, 26); // result
     }
 
     @Override
