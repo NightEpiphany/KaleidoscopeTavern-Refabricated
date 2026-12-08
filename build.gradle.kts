@@ -42,7 +42,7 @@ dependencies {
 	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
 	compileOnly ("maven.modrinth:create-fly:${providers.gradleProperty("create_version").get()}")
 	implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
-	compileOnly("maven.modrinth:jade:${providers.gradleProperty("jade_version").get()}")
+	implementation("maven.modrinth:jade:${providers.gradleProperty("jade_version").get()}")
 	compileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${providers.gradleProperty("rei_version").get()}")
 	compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${providers.gradleProperty("rei_version").get()}")
 	compileOnly ("me.shedaniel.cloth:cloth-config-fabric:26.3.159")
