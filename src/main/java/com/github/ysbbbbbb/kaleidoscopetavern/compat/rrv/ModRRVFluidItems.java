@@ -30,7 +30,6 @@ public final class ModRRVFluidItems {
                 .setItemId(itemKey)
                 .modelId(Identifier.fromNamespaceAndPath(ReliableRecipeViewer.MOD_ID, "fluiditem"));
         ModItems.registerItem(itemKey, itemProperties -> new FluidItem(
-                block,
                 (FluidItem.FluidItemProperties) itemProperties
         ), properties);
     }
