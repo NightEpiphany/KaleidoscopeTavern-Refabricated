@@ -62,7 +62,7 @@ dependencies {
 	modImplementation "maven.modrinth:jade:${project.jade_version}"
 	modImplementation("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}")
 	// Mezz config
-	modImplementation "maven.modrinth:7tEfOcA7:YDOPBdPJ"
+	modImplementation "maven.modrinth:7tEfOcA7:n8QZC7c9"
 	modCompileOnly "maven.modrinth:emi:${emi_version}"
 	modImplementation "maven.modrinth:5aaWibi9:JagCscwi"
 	modImplementation "maven.modrinth:dragonlib:jxxpeecT"
