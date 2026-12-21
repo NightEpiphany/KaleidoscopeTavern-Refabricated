@@ -7,6 +7,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.function.Function;
 
+@Deprecated
 public interface StreamCodecUtil {
     static <B, C, T1, T2, T3, T4, T5, T6, T7, T8, T9> StreamCodec<B, C> composite(
             final StreamCodec<? super B, T1> codec1,
