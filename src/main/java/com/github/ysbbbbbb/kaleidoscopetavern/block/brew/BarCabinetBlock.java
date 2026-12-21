@@ -62,7 +62,7 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
     @Override
     public @NotNull InteractionResult use(@NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player,
                                           @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
-        if (level.isClientSide || hand != InteractionHand.MAIN_HAND) {
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
 
@@ -80,9 +80,11 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
 
         if (level.getBlockEntity(pos) instanceof BarCabinetBlockEntity barCabinet
             && this.onClick(barCabinet, player, stack, isLeftSide)) {
-            float pitch = stack.isEmpty() ? level.random.nextFloat() * 0.2F + 0.8F : level.random.nextFloat() * 0.2F + 0.2F;
-            level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS,
-                    level.random.nextFloat() * 0.2F + 0.8F, pitch);
+            if (!level.isClientSide()) {
+                float pitch = stack.isEmpty() ? level.random.nextFloat() * 0.2F + 0.8F : level.random.nextFloat() * 0.2F + 0.2F;
+                level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS,
+                        level.random.nextFloat() * 0.2F + 0.8F, pitch);
+            }
             return InteractionResult.SUCCESS;
         }
 
@@ -138,47 +140,36 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
             }
         }
 
-        if (isLeftSide) {
-            if (stack.isEmpty()) {
-                if (!leftItem.isEmpty()) {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, leftItem.copy());
-                    barCabinet.setLeftItem(ItemStack.EMPTY);
-                    barCabinet.setSingle(false);
-                    barCabinet.refresh();
-                    return true;
-                }
+        ItemStack cabinetItem = isLeftSide ? leftItem : rightItem;
+        if (stack.isEmpty()) {
+            if (cabinetItem.isEmpty()) {
                 return false;
             }
-
-            if (bottleBlock != null && leftItem.isEmpty()) {
-                ItemStack split = ItemUtils.separate(stack, player, 1);
-                barCabinet.setLeftItem(split);
-                barCabinet.setSingle(irregular);
-                barCabinet.refresh();
-                return true;
-            }
-        } else {
-            if (stack.isEmpty()) {
-                if (!rightItem.isEmpty()) {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, rightItem.copy());
-                    barCabinet.setRightItem(ItemStack.EMPTY);
-                    barCabinet.setSingle(false);
-                    barCabinet.refresh();
-                    return true;
-                }
-                return false;
-            }
-
-            if (bottleBlock != null && rightItem.isEmpty()) {
-                ItemStack split = ItemUtils.separate(stack, player, 1);
-                barCabinet.setRightItem(split);
-                barCabinet.refresh();
-                barCabinet.setSingle(irregular);
-                return true;
-            }
+        } else if (bottleBlock == null || !cabinetItem.isEmpty()) {
+            return false;
         }
 
-        return false;
+        // 客户端确认交互成功，阻止继续触发酒瓶的饮用逻辑。
+        if (player.level().isClientSide()) {
+            return true;
+        }
+        ItemStack storedItem;
+        if (stack.isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, cabinetItem.copy());
+            storedItem = ItemStack.EMPTY;
+            irregular = false;
+        } else {
+            storedItem = ItemUtils.separate(stack, player, 1);
+        }
+
+        if (isLeftSide) {
+            barCabinet.setLeftItem(storedItem);
+        } else {
+            barCabinet.setRightItem(storedItem);
+        }
+        barCabinet.setSingle(irregular);
+        barCabinet.refresh();
+        return true;
     }
 
     @Nullable
