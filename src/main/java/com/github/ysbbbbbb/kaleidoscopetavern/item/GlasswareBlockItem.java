@@ -5,7 +5,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 
-public class GlasswareBlockItem extends BlockItem {
+public class GlasswareBlockItem extends BaseGlasswareBlockItem {
     public GlasswareBlockItem(Block block) {
         this(block, new Properties().stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK));
     }
