@@ -1,7 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.item;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 
