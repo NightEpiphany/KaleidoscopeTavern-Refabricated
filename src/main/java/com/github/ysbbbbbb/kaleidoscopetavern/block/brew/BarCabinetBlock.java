@@ -41,8 +41,8 @@ import java.util.List;
 public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<BarCabinetBlock> CODEC = simpleCodec(BarCabinetBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<PositionType> POSITION = EnumProperty.create("position", PositionType.class);
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     public BarCabinetBlock(Properties properties) {
         super(properties
@@ -63,9 +63,9 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
     }
 
     @Override
-    public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, Level level, @NonNull BlockPos pos,
+    public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos,
                                                 @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hitResult) {
-        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND) {
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
 
@@ -81,10 +81,12 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
         };
 
         if (level.getBlockEntity(pos) instanceof BarCabinetBlockEntity barCabinet
-            && this.onClick(barCabinet, player, stack, isLeftSide)) {
-            float pitch = stack.isEmpty() ? level.getRandom().nextFloat() * 0.2F + 0.8F : level.getRandom().nextFloat() * 0.2F + 0.2F;
-            level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS,
-                    level.getRandom().nextFloat() * 0.2F + 0.8F, pitch);
+                && this.onClick(barCabinet, player, stack, isLeftSide)) {
+            if (!level.isClientSide()) {
+                float pitch = stack.isEmpty() ? level.getRandom().nextFloat() * 0.2F + 0.8F : level.getRandom().nextFloat() * 0.2F + 0.2F;
+                level.playSound(null, pos, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS,
+                        level.getRandom().nextFloat() * 0.2F + 0.8F, pitch);
+            }
             return InteractionResult.SUCCESS;
         }
 
@@ -140,53 +142,43 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
             }
         }
 
-        if (isLeftSide) {
-            if (stack.isEmpty()) {
-                if (!leftItem.isEmpty()) {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, leftItem.copy());
-                    barCabinet.setLeftItem(ItemStack.EMPTY);
-                    barCabinet.setSingle(false);
-                    barCabinet.refresh();
-                    return true;
-                }
+        ItemStack cabinetItem = isLeftSide ? leftItem : rightItem;
+        if (stack.isEmpty()) {
+            if (cabinetItem.isEmpty()) {
                 return false;
             }
-
-            if (bottleBlock != null && leftItem.isEmpty()) {
-                ItemStack split = ItemUtils.separate(stack, player, 1);
-                barCabinet.setLeftItem(split);
-                barCabinet.setSingle(irregular);
-                barCabinet.refresh();
-                return true;
-            }
-        } else {
-            if (stack.isEmpty()) {
-                if (!rightItem.isEmpty()) {
-                    player.setItemInHand(InteractionHand.MAIN_HAND, rightItem.copy());
-                    barCabinet.setRightItem(ItemStack.EMPTY);
-                    barCabinet.setSingle(false);
-                    barCabinet.refresh();
-                    return true;
-                }
-                return false;
-            }
-
-            if (bottleBlock != null && rightItem.isEmpty()) {
-                ItemStack split = ItemUtils.separate(stack, player, 1);
-                barCabinet.setRightItem(split);
-                barCabinet.refresh();
-                barCabinet.setSingle(irregular);
-                return true;
-            }
+        } else if (bottleBlock == null || !cabinetItem.isEmpty()) {
+            return false;
         }
 
-        return false;
+        // 客户端确认交互成功，阻止继续触发酒瓶的饮用逻辑。
+        if (player.level().isClientSide()) {
+            return true;
+        }
+
+        ItemStack storedItem;
+        if (stack.isEmpty()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, cabinetItem.copy());
+            storedItem = ItemStack.EMPTY;
+            irregular = false;
+        } else {
+            storedItem = ItemUtils.separate(stack, player, 1);
+        }
+
+        if (isLeftSide) {
+            barCabinet.setLeftItem(storedItem);
+        } else {
+            barCabinet.setRightItem(storedItem);
+        }
+        barCabinet.setSingle(irregular);
+        barCabinet.refresh();
+        return true;
     }
 
     @Nullable
     private BottleBlock getBottleBlock(ItemStack stack) {
         if (stack.getItem() instanceof BottleBlockItem item
-            && item.getBlock() instanceof BottleBlock bottleBlock) {
+                && item.getBlock() instanceof BottleBlock bottleBlock) {
             return bottleBlock;
         }
         return null;
@@ -194,13 +186,13 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
 
     @Override
     protected @NonNull BlockState updateShape(BlockState state, @NonNull LevelReader levelReader, @NonNull ScheduledTickAccess scheduledTickAccess, @NonNull BlockPos blockPos, @NonNull Direction direction, @NonNull BlockPos blockPos2, @NonNull BlockState blockState2, @NonNull RandomSource randomSource) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
-        }
         Direction self = state.getValue(FACING);
         Direction left = self.getClockWise();
         Direction right = self.getCounterClockWise();
 
+        if (state.getValue(WATERLOGGED)) {
+            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        }
         // 如果更新来自左边
         if (direction == left) {
             boolean leftIsCabinet = blockState2.is(this) && blockState2.getValue(FACING) == self;
@@ -244,14 +236,14 @@ public class BarCabinetBlock extends BaseEntityBlock implements SimpleWaterlogge
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         Direction opposite = context.getHorizontalDirection().getOpposite();
-        boolean hasWater = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+
         BlockState left = level.getBlockState(pos.relative(opposite.getClockWise()));
         BlockState right = level.getBlockState(pos.relative(opposite.getCounterClockWise()));
 
         PositionType position = PositionType.SINGLE;
         boolean leftIsCabinet = left.is(this) && left.getValue(FACING) == opposite;
         boolean rightIsCabinet = right.is(this) && right.getValue(FACING) == opposite;
-
+        boolean hasWater = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
         // 如果左右两边都是酒柜，自己是中间
         if (leftIsCabinet && rightIsCabinet) {
             position = PositionType.MIDDLE;
