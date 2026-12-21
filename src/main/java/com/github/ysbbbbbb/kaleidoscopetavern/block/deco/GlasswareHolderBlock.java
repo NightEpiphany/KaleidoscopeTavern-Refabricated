@@ -99,12 +99,12 @@ public class GlasswareHolderBlock extends HorizontalDirectionalBlock implements 
         int slot = this.getSlotFromHit(hitResult, pos);
         ItemStack itemInHand = player.getItemInHand(hand);
 
-        // 鎵嬫寔绌洪厭鏉細灏濊瘯鏀惧叆鎸囧畾妲戒綅
+        // 空杯子也可以执行放入
         if (itemInHand.is(ModItems.EMPTY_GLASSWARE)) {
             return putOn(level, pos, player, be, slot);
         }
 
-        // 绌烘墜锛氬皾璇曚粠鎸囧畾妲戒綅鍙栧嚭
+        // 空手拿取
         if (itemInHand.isEmpty()) {
             return takeOut(level, pos, player, be, slot);
         }
