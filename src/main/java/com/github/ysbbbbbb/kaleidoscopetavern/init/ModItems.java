@@ -110,7 +110,7 @@ public final class ModItems {
     public static final Item DOBELRING_PAINTING = registerItem(ModBlockItemIds.DOBELRING_PAINTING, p -> new PaintingBlockItem(ModBlocks.DOBELRING_PAINTING, p));
     // 空瓶
     public static final Item EMPTY_BOTTLE = registerItemViaBlock(ModBlockItemIds.EMPTY_BOTTLE, ModBlocks.EMPTY_BOTTLE, (b, p) -> new BottleBlockItem(b, p.dispensed(ModDispenseBehaviors.BOTTLE)));
-    public static final Item EMPTY_GLASSWARE = registerItemViaBlock(ModBlockItemIds.EMPTY_GLASSWARE, ModBlocks.EMPTY_GLASSWARE, GlasswareBlockItem::new);
+    public static final Item EMPTY_GLASSWARE = registerItemViaBlock(ModBlockItemIds.EMPTY_GLASSWARE, ModBlocks.EMPTY_GLASSWARE, BaseGlasswareBlockItem::new);
     public static final Item SIGNATURE_COCKTAIL = registerItemViaBlock(ModBlockItemIds.SIGNATURE_COCKTAIL, ModBlocks.SIGNATURE_COCKTAIL, SignatureCocktailBlockItem::new);
     public static final Item MYSTERY_COCKTAIL = registerItemViaBlock(ModBlockItemIds.MYSTERY_COCKTAIL, ModBlocks.MYSTERY_COCKTAIL, CocktailBlockItem::new);
     public static final Item WHITE_LADY = registerItemViaBlock(ModBlockItemIds.WHITE_LADY, ModBlocks.WHITE_LADY, CocktailBlockItem::new);

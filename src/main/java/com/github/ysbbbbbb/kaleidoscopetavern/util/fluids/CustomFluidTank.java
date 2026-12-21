@@ -12,6 +12,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
 
@@ -35,12 +36,12 @@ public class CustomFluidTank extends SingleVariantStorage<FluidVariant> {
     }
 
     @Override
-    protected FluidVariant getBlankVariant() {
+    protected @NonNull FluidVariant getBlankVariant() {
         return FluidVariant.blank();
     }
 
     @Override
-    protected long getCapacity(FluidVariant variant) {
+    protected long getCapacity(@NonNull FluidVariant variant) {
         return capacity;
     }
 
