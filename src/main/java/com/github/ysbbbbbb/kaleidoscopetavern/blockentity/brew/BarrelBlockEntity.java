@@ -18,14 +18,17 @@ import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.ItemStackHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
@@ -34,16 +37,17 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
@@ -81,6 +85,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
      * 此物品仅用于计数和显示，不会直接输出
      */
     private final ItemStackHandler output = new ItemStackHandler(1);
+    private final List<ItemStack> pendingReturns = new ArrayList<>();
     /**
      * 酒桶的液体槽，大小固定为 4 桶
      */
@@ -101,13 +106,18 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
      * 缓存的配方 ID，没有任何酿造配方时，为 null，主要通过它读取容器信息和酿造时间
      */
     private @Nullable Identifier recipeId = null;
-    private @Nullable RecipeHolder<BarrelRecipe> recipeHolder = null;
 
     public BarrelBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.BARREL_BE, pos, state);
     }
 
     public void tick(Level level) {
+        // 旧存档中超出槽位上限的物品在服务端加载后退回，生成失败时保留到下一次。
+        if (!pendingReturns.isEmpty() && !level.isClientSide()) {
+            if (pendingReturns.removeIf(stack -> dropResult(level, worldPosition.above(3), stack))) {
+                setChanged();
+            }
+        }
         // 盖子打开时，不进行酿造 tick，但开盖时若上方是含水酒桶会被灌满水
         if (open) {
             BlockState blockState = level.getBlockState(this.worldPosition.above());
@@ -162,7 +172,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 ItemStack assemble = recipe.assemble(container, level.registryAccess());
                 output.setStackInSlot(0, assemble);
                 recipeId = holder.id().identifier();
-                recipeHolder = holder;
                 brewLevel = BREWING_STARTED;
                 brewTime = this.getBrewTimeForLevel();
                 this.clearItemsAndFluid();
@@ -172,7 +181,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 ItemStack assemble = new ItemStack(ModItems.VINEGAR, 16);
                 output.setStackInSlot(0, assemble);
                 recipeId = BarrelRecipeSerializer.EMPTY_RECIPE_ID;
-                recipeHolder = null;
                 brewLevel = BREWING_STARTED;
                 brewTime = this.getBrewTimeForLevel();
                 this.clearItemsAndFluid();
@@ -190,9 +198,9 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             return -1;
         }
         if (this.level instanceof ServerLevel serverLevel) {
-            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-            if (holder != null) {
-                return holder.value().unitTime() * this.brewLevel;
+            BarrelRecipe recipe = resolveRecipe(serverLevel);
+            if (recipe != null) {
+                return recipe.unitTime() * this.brewLevel;
             }
         }
         return BarrelRecipeSerializer.DEFAULT_UNIT_TIME * this.brewLevel;
@@ -417,56 +425,34 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             this.tip(user, "tap_extract_empty");
             return false;
         }
-        // 先检查水龙头下方是否是合法容器
-        Block below = level.getBlockState(tapPos.below()).getBlock();
-        if (below == Blocks.AIR) {
-            this.tip(user, "tap_extract_empty_container");
-            return false;
-        }
-        // 容器必须是 BlockItem
-        if (!(below.asItem() instanceof BlockItem blockItem)) {
-            this.tip(user, "tap_extract_invalid_container");
-            return false;
-        }
-        if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-            return below == ModBlocks.EMPTY_BOTTLE;
-        }
         if (!(level instanceof ServerLevel serverLevel)) {
             return false;
         }
-        RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-        if (holder == null) {
+        BarrelRecipe recipe = resolveRecipe(serverLevel);
+        if (recipe == null && recipeId != null && !recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
             return false;
         }
-        return holder.value().carrier().test(blockItem.getDefaultInstance());
+        Ingredient carrier = recipe == null ? Ingredient.of(ModItems.EMPTY_BOTTLE) : recipe.carrier();
+        BlockState below = level.getBlockState(tapPos.below());
+        if (carrier.test(below.getBlock().asItem().getDefaultInstance())
+                || findCarrierEntity(level, tapPos, carrier) != null) {
+            return true;
+        }
+        this.tip(user, below.isAir() ? "tap_extract_empty_container" : "tap_extract_invalid_container");
+        return false;
     }
 
     @Override
     public void doTapExtract(Level level, BlockPos tapPos) {
-        // 检查是否处于酿造状态
-        if (!this.isBrewing()) {
+        if (!(level instanceof ServerLevel serverLevel) || !isBrewing() || output.getStackInSlot(0).isEmpty()) {
             return;
         }
-        // 桶是不是已经空了
-        if (output.getStackInSlot(0).isEmpty()) {
-            return;
+        BarrelRecipe recipe = resolveRecipe(serverLevel);
+        if (recipe != null) {
+            transform(level, tapPos, recipe.carrier(), recipe.result());
+        } else if (recipeId == null || recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
+            transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
         }
-        // 酿醋
-        if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-            this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
-            return;
-        }
-        // 查询配方
-        if (level instanceof ServerLevel serverLevel) {
-            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-            if (holder != null) {
-                BarrelRecipe barrelRecipe = holder.value();
-                this.transform(level, tapPos, barrelRecipe.carrier(), barrelRecipe.result());
-                return;
-            }
-        }
-        // 没有找到配方，变成醋
-        this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
     }
 
     private @Nullable ItemEntity findCarrierEntity(Level level, BlockPos tapPos, Ingredient carrier) {
@@ -496,11 +482,11 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         return resultStack;
     }
 
-    private void placeBottleResult(Level level, BlockPos below, BlockState belowState, BottleBlockItem result) {
+    private void placeBottleResult(Level level, BlockPos below, BlockState facingSource, BottleBlockItem result) {
         // 将方块变成对应的酒瓶
         BlockState state = result.getBlock().defaultBlockState();
-        if (state.hasProperty(HORIZONTAL_FACING) && belowState.hasProperty(HORIZONTAL_FACING)) {
-            state = state.setValue(HORIZONTAL_FACING, belowState.getValue(HORIZONTAL_FACING));
+        if (state.hasProperty(HORIZONTAL_FACING) && facingSource.hasProperty(HORIZONTAL_FACING)) {
+            state = state.setValue(HORIZONTAL_FACING, facingSource.getValue(HORIZONTAL_FACING));
         }
         level.setBlockAndUpdate(below, state);
 
@@ -519,7 +505,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         level.setBlockAndUpdate(below, state);
     }
 
-    private void dropResult(Level level, BlockPos below, ItemStack stack) {
+    private boolean dropResult(Level level, BlockPos below, ItemStack stack) {
         ItemEntity itemEntity = new ItemEntity(
                 level,
                 below.getX() + 0.5,
@@ -528,7 +514,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 stack
         );
         itemEntity.setDefaultPickUpDelay();
-        level.addFreshEntity(itemEntity);
+        return level.addFreshEntity(itemEntity);
     }
 
     private void transformPlacedCarrier(Level level, BlockPos below, BlockState belowState, ItemStack result) {
@@ -564,7 +550,8 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
 
         BlockState belowState = level.getBlockState(below);
         if (belowState.isAir() && stack.getItem() instanceof BottleBlockItem bottleBlockItem) {
-            this.placeBottleResult(level, below, belowState, bottleBlockItem);
+            // 掉落的空瓶没有朝向，成品瓶正面朝向龙头外侧。
+            this.placeBottleResult(level, below, level.getBlockState(below.above()), bottleBlockItem);
         } else if (belowState.isAir() && stack.getItem() instanceof BlockItem blockItem) {
             this.placeBlockResult(level, below, belowState, blockItem);
         } else {
@@ -579,7 +566,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         if (output.getStackInSlot(0).isEmpty()) {
             this.clearItemsAndFluid(); // 以防万一，再次清空物品槽和液体槽
             this.recipeId = null;
-            this.recipeHolder = null;
             this.brewLevel = BREWING_NOT_STARTED;
             this.brewTime = -1;
             this.refresh();
@@ -604,35 +590,35 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
     @Override
     protected void loadAdditional(@NonNull ValueInput valueInput) {
         super.loadAdditional(valueInput);
-        if (valueInput.contains(INGREDIENT_ITEMS_KEY) || valueInput.contains(INGREDIENT_SIZE_KEY)) {
-            this.ingredient.deserializeNBT(valueInput, INGREDIENT_ITEMS_KEY, INGREDIENT_SIZE_KEY);
-        } else {
-            this.ingredient.deserializeNBT(valueInput);
-        }
-        this.normalizeIngredientInventory();
-        if (valueInput.contains(OUTPUT_ITEMS_KEY) || valueInput.contains(OUTPUT_SIZE_KEY)) {
-            this.output.deserializeNBT(valueInput, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY);
-        } else {
-            this.output.deserializeNBT(valueInput);
-        }
         this.fluid.readFromNBT(valueInput);
         this.open = valueInput.getBooleanOr("open", true);
         this.brewLevel = BottleBlockItem.clampBrewLevel(valueInput.getIntOr("brew_level", BREWING_NOT_STARTED));
         this.brewTime = valueInput.getIntOr("brew_time", -1);
-        this.recipeId = valueInput.getString("recipe_id").map(Identifier::parse).orElse(null);
-        this.recipeHolder = null;
+        this.recipeId = valueInput.getString("recipe_id").filter(id -> !id.isBlank()).map(Identifier::tryParse).orElse(null);
+
+        pendingReturns.clear();
+        valueInput.listOrEmpty("pending_returns", ItemStack.CODEC).forEach(pendingReturns::add);
+        loadInventory(valueInput, ingredient, MAX_ITEM_SLOTS, INGREDIENT_ITEMS_KEY, INGREDIENT_SIZE_KEY,
+                "ingredient", !isBrewing());
+        loadInventory(valueInput, output, 1, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY, "output", isBrewing());
     }
 
     @Override
     protected void saveAdditional(@NonNull ValueOutput valueOutput) {
         super.saveAdditional(valueOutput);
+        if (!pendingReturns.isEmpty()) {
+            var returns = valueOutput.list("pending_returns", ItemStack.CODEC);
+            pendingReturns.forEach(returns::add);
+        }
         this.ingredient.serialize(valueOutput, INGREDIENT_ITEMS_KEY, INGREDIENT_SIZE_KEY);
         this.output.serialize(valueOutput, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY);
         this.fluid.writeToNBT(valueOutput);
         valueOutput.putBoolean("open", this.open);
         valueOutput.putInt("brew_level", this.getBrewLevel());
         valueOutput.putInt("brew_time", this.brewTime);
-        valueOutput.putString("recipe_id", this.recipeId == null ? "" : this.recipeId.toString());
+        if (recipeId != null) {
+            valueOutput.putString("recipe_id", recipeId.toString());
+        }
     }
 
     public void tip(@Nullable LivingEntity entity, String key) {
@@ -731,51 +717,43 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         return this.recipeId;
     }
 
-    private @Nullable RecipeHolder<BarrelRecipe> resolveRecipeHolder(ServerLevel serverLevel) {
-        if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-            this.recipeHolder = null;
+    private @Nullable BarrelRecipe resolveRecipe(ServerLevel level) {
+        if (recipeId == null || recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
             return null;
         }
-        if (this.recipeHolder != null && this.recipeHolder.id().identifier().equals(this.recipeId)) {
-            return this.recipeHolder;
-        }
-        this.recipeHolder = serverLevel.recipeAccess().getSynchronizedRecipes()
-                .getAllOfType(ModRecipes.BARREL_RECIPE)
-                .stream()
-                .filter(holder -> holder.id().identifier().equals(this.recipeId))
-                .findFirst()
+        return level.recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, recipeId))
+                .map(RecipeHolder::value)
+                .filter(BarrelRecipe.class::isInstance)
+                .map(BarrelRecipe.class::cast)
                 .orElse(null);
-        return this.recipeHolder;
     }
 
-    private void normalizeIngredientInventory() {
-        int currentSlots = this.ingredient.getSlots();
-        if (currentSlots == MAX_ITEM_SLOTS) {
-            for (int i = 0; i < currentSlots; i++) {
-                ItemStack slot = this.ingredient.getStackInSlot(i);
-                int limit = this.ingredient.getSlotLimit(i);
-                if (!slot.isEmpty() && slot.getCount() > limit) {
-                    this.ingredient.setStackInSlot(i, slot.copyWithCount(limit));
-                }
+    private void loadInventory(ValueInput input, ItemStackHandler inventory, int slots, String itemsKey,
+                               String sizeKey, String legacyKey, boolean active) {
+        inventory.setSize(slots);
+        // 早期 Fabric 版本共用 Items，仅按当前酿造阶段读取一次。官方包各自使用子标签。
+        if (!input.contains(itemsKey) && !input.contains(sizeKey)) {
+            if (input.contains(legacyKey)) {
+                input = input.childOrEmpty(legacyKey);
+            } else if (!active) {
+                return;
             }
-            return;
+            itemsKey = "Items";
         }
-
-        ItemStack[] oldStacks = new ItemStack[currentSlots];
-        for (int i = 0; i < currentSlots; i++) {
-            oldStacks[i] = this.ingredient.getStackInSlot(i).copy();
-        }
-
-        this.ingredient.setSize(MAX_ITEM_SLOTS);
-        for (ItemStack oldStack : oldStacks) {
-            if (oldStack.isEmpty()) {
-                continue;
+        for (ItemStackWithSlot entry : input.listOrEmpty(itemsKey, ItemStackWithSlot.CODEC)) {
+            ItemStack stack = entry.stack();
+            if (entry.isValidInContainer(slots) && inventory.getStackInSlot(entry.slot()).isEmpty()) {
+                // 输出槽记录剩余份数，可能超过单个成品的堆叠上限。
+                int count = inventory == output ? stack.getCount()
+                        : Math.min(inventory.getSlotLimit(entry.slot()), stack.getMaxStackSize());
+                inventory.getStacks().set(entry.slot(), stack.split(count));
             }
-            ItemUtils.insertItem(this.ingredient, oldStack, false);
+            if (!stack.isEmpty()) {
+                pendingReturns.add(stack);
+            }
         }
     }
 
-    // 换算到Fabric的液体计量单位，单位为桶，应该是4桶
     private static long toTransferAmount() {
         if (IBarrel.MAX_FLUID_AMOUNT <= 0) {
             return 0;

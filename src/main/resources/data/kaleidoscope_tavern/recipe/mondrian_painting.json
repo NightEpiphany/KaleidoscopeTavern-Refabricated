@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": "minecraft:blue_dye",
+    "B": "#c:dyes/blue",
     "F": "minecraft:item_frame",
-    "R": "minecraft:red_dye",
-    "W": "minecraft:white_dye",
-    "Y": "minecraft:yellow_dye"
+    "R": "#c:dyes/red",
+    "W": "#c:dyes/white",
+    "Y": "#c:dyes/yellow"
   },
   "pattern": [
     " B ",

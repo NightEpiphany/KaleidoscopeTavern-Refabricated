@@ -173,6 +173,7 @@ public final class ModItems {
     public static final Item MONA_LISA_PAINTING = registerBlockItem("mona_lisa_painting", p -> new PaintingBlockItem(ModBlocks.MONA_LISA_PAINTING, p));
     public static final Item MONDRIAN_PAINTING = registerBlockItem("mondrian_painting", p -> new PaintingBlockItem(ModBlocks.MONDRIAN_PAINTING, p));
     public static final Item NIGHT_EPIPHANY_PAINTING = registerBlockItem("night_epiphany_painting", p -> new PaintingBlockItem(ModBlocks.NIGHT_EPIPHANY_PAINTING, p));
+    public static final Item DOBELRING_PAINTING = registerBlockItem("dobelring_painting", p -> new PaintingBlockItem(ModBlocks.DOBELRING_PAINTING, p));
 
     // 吧台
     public static final Item BAR_COUNTER = registerBlockItem("bar_counter", p -> new BlockItem(ModBlocks.BAR_COUNTER, p));

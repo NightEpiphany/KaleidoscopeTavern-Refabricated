@@ -80,6 +80,9 @@ public class CocktailEffectHelper {
             if (brewLevel > 0 && dataMap.containsKey(ingredient.getItem())) {
                 DrinkEffectData data = dataMap.get(ingredient.getItem());
                 List<List<DrinkEffectData.Entry>> effectsList = data.effects();
+                if (effectsList.isEmpty()) {
+                    continue;
+                }
                 brewLevel = Math.min(brewLevel, effectsList.size());
                 effects.addAll(effectsList.get(brewLevel - 1));
             }

@@ -60,15 +60,6 @@ public class BarrelRecipeContainer implements RecipeInput {
         return nonEmpty;
     }
 
-    public boolean hasUnitCount(int requiredCount) {
-        for (ItemStack stack : this.items) {
-            if (!stack.isEmpty() && stack.getCount() < requiredCount) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     public boolean itemsIsEmpty() {
         return items.stream().allMatch(ItemStack::isEmpty);
     }

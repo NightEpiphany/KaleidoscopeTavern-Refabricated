@@ -30,6 +30,7 @@ public final class KaleidoscopeTavern implements ModInitializer {
         ModCreativeTabs.registerTabs();
         ModSounds.registerSounds();
         ModParticles.registerParticles();
+        ModTreeDecoratorTypes.register();
 
         if (FabricLoader.getInstance().isModLoaded("jei")) {
             ModJeiPlugin.syncRecipes();

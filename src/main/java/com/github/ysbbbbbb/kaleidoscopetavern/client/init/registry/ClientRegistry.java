@@ -9,13 +9,14 @@ import com.github.ysbbbbbb.kaleidoscopetavern.client.init.ModParticleFactoryRegi
 import com.github.ysbbbbbb.kaleidoscopetavern.client.render.misc.PotionBottleColor;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.render.misc.SignatureCocktailColor;
 import com.github.ysbbbbbb.kaleidoscopetavern.compat.create.ponder.init.PonderCompat;
+import com.github.ysbbbbbb.kaleidoscopetavern.compat.trinkets.TrinketsCompat;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModFluids;
-import com.github.ysbbbbbb.kaleidoscopetavern.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopetavern.network.NetworkHandler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 
 import static com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks.*;
@@ -143,5 +144,8 @@ public final class ClientRegistry {
 
     private static void modCompatClient() {
         PonderCompat.init();
+        if (FabricLoader.getInstance().isModLoaded("trinkets")) {
+            TrinketsCompat.registerRenderers();
+        }
     }
 }

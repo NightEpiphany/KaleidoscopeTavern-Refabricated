@@ -84,6 +84,9 @@ public class CocktailBlockItem extends GlasswareBlockItem implements IHasContain
     }
 
     protected void addDrinkEffect(ItemStack drink, Level level, LivingEntity entity) {
+        if (level.isClientSide()) {
+            return;
+        }
         DrinkEffectData effectData = DrinkEffectDataReloadListener.INSTANCE.get(drink.getItem());
         if (effectData == null) {
             return;
@@ -94,7 +97,7 @@ public class CocktailBlockItem extends GlasswareBlockItem implements IHasContain
         }
         // 鸡尾酒没有酿造等级，直接取第一层效果
         for (DrinkEffectData.Entry entry : effects.getFirst()) {
-            if (!level.isClientSide() && level.random.nextFloat() < entry.probability()) {
+            if (level.random.nextFloat() < entry.probability()) {
                 MobEffect effect = entry.effect().value();
                 int amplifier = entry.amplifier();
                 if (effect.isInstantenous()) {
@@ -112,7 +115,7 @@ public class CocktailBlockItem extends GlasswareBlockItem implements IHasContain
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> consumer, TooltipFlag flag) {
-        DrinkEffectData effectData = DrinkEffectDataReloadListener.INSTANCE.get(stack.getItem());
+        DrinkEffectData effectData = DrinkEffectDataReloadListener.getClientEffect(stack.getItem());
         if (effectData == null || effectData.effects().isEmpty()) {
             return;
         }

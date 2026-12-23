@@ -132,7 +132,7 @@ public class FluidUtils {
                 return false;
             }
             long extracted = handler.extract(resource, inserted, transaction);
-            if (extracted != inserted) {
+            if (extracted != inserted || context.getAmount() != 1 || context.getItemVariant().isBlank()) {
                 return false;
             }
             transaction.commit();
@@ -159,7 +159,7 @@ public class FluidUtils {
         return context.find(FluidStorage.ITEM) != null;
     }
 
-    private static ContainerItemContext mutableContext(ItemStack stack) {
+    public static ContainerItemContext mutableContext(ItemStack stack) {
         SingleItemStorage slot = new SingleItemStorage() {
             @Override
             protected long getCapacity(ItemVariant variant) {

@@ -17,7 +17,7 @@
   },
   "client": [
     "client.EntityRendererDispatcherMixin",
-    "client.GameRendererMixin",
+    "client.CameraMixin",
     "client.HumanoidMobRendererMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandMixin",

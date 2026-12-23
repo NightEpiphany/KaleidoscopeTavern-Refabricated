@@ -128,6 +128,9 @@ public class DrinkBlockItem extends BottleBlockItem implements IHasContainer {
     }
 
     protected void addDrinkEffect(ItemStack drink, Level level, LivingEntity entity) {
+        if (level.isClientSide()) {
+            return;
+        }
         DrinkEffectData effectData = DrinkEffectDataReloadListener.INSTANCE.get(drink.getItem());
         if (effectData == null) {
             return;
@@ -143,7 +146,7 @@ public class DrinkBlockItem extends BottleBlockItem implements IHasContainer {
         brewLevel = Math.min(brewLevel, effects.size());
         // brew level 从 1 开始，所以要 -1 来获取对应的效果列表
         for (DrinkEffectData.Entry entry : effects.get(brewLevel - 1)) {
-            if (!level.isClientSide() && level.random.nextFloat() < entry.probability()) {
+            if (level.random.nextFloat() < entry.probability()) {
                 var effect = entry.effect().value();
                 int amplifier = entry.amplifier();
                 if (effect.isInstantenous()) {

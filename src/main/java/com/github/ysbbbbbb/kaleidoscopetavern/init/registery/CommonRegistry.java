@@ -15,16 +15,19 @@ import com.github.ysbbbbbb.kaleidoscopetavern.game.tap.impl.*;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopetavern.network.NetworkHandler;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
+import net.fabricmc.fabric.api.registry.VillagerInteractionRegistries;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import java.util.function.Predicate;
 
 public final class CommonRegistry {
     public static void init() {
@@ -35,6 +38,11 @@ public final class CommonRegistry {
         events();
         addTapBehavior();
         fuelRegistry();
+        registerCompostable(ModItems.GRAPE, 0.5F);
+        registerCompostable(ModItems.ICE_GRAPE, 0.5F);
+        registerCompostable(ModItems.GOLD_GRAPE, 0.5F);
+        registerCompostable(ModItems.GREEN_GRAPE, 0.5F);
+        registerCompostable(ModItems.GRAPEVINE, 0.25F);
         modCompat();
     }
 
@@ -103,7 +111,13 @@ public final class CommonRegistry {
 
     }
 
+    private static void registerCompostable(Item item, float chance) {
+        CompostingChanceRegistry.INSTANCE.add(item, chance);
+        VillagerInteractionRegistries.registerCompostable(item);
+    }
+
     public static void storageRegister() {
+        FluidStorage.SIDED.registerForBlockEntity((tub, side) -> tub.getFluid(), ModBlocks.PRESSING_TUB_BE);
         ItemStorage.SIDED.registerForBlockEntity(
                 PressingTubBlockEntity::getItemStorage,
                 ModBlocks.PRESSING_TUB_BE

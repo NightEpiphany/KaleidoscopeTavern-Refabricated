@@ -4,10 +4,10 @@ import com.github.ysbbbbbb.kaleidoscopetavern.api.blockentity.IPressingTub;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.BaseBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.crafting.recipe.PressingTubRecipe;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks;
-import com.github.ysbbbbbb.kaleidoscopetavern.init.ModFluids;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.ItemUtils;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.CustomFluidTank;
+import com.github.ysbbbbbb.kaleidoscopetavern.util.fluids.FluidUtils;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.ItemStackHandler;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -77,7 +77,7 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
     @Override
     protected void loadAdditional(@NonNull ValueInput valueInput) {
         super.loadAdditional(valueInput);
-        this.items.deserializeNBT(valueInput);
+        this.items.deserializeNBT(valueInput.child("items").orElse(valueInput));
         this.fluid.readFromNBT(valueInput);
     }
 
@@ -344,8 +344,7 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
             }
         }
 
-        ItemStack copy = carriedStack.copyWithCount(1);
-        ContainerItemContext context = ContainerItemContext.withConstant(copy);
+        ContainerItemContext context = FluidUtils.mutableContext(carriedStack);
         Storage<FluidVariant> itemStorage = context.find(FluidStorage.ITEM);
         if (itemStorage == null) {
             return false;
@@ -357,14 +356,13 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
                 return false;
             }
             long inserted = itemStorage.insert(fluidVariant, extracted, transaction);
-            if (inserted != extracted) {
+            if (inserted != extracted || context.getAmount() != 1 || context.getItemVariant().isBlank()) {
                 return false;
             }
             transaction.commit();
         }
 
-        ItemVariant resultVariant = context.getItemVariant();
-        ItemStack resultStack = resultVariant.toStack((int) Math.min(Integer.MAX_VALUE, context.getAmount()));
+        ItemStack resultStack = context.getItemVariant().toStack(1);
 
         if (!(target instanceof Player player) || !player.isCreative()) {
             carriedStack.shrink(1);
@@ -526,9 +524,6 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
 
     @Override
     public @Nullable Storage<ItemVariant> getItemStorage(@Nullable Direction side) {
-        if (side == Direction.DOWN) {
-            return Storage.empty();
-        }
         return InventoryStorage.of(this, side);
     }
 }

@@ -73,9 +73,13 @@ Once ready, attach a Tap to your barrel and extract the finished drink into a bo
 *   Paintings — featuring famous artworks and original art
 *   Stepladder — a handy decorative utility block
 
+### Building
+
+Run `./gradlew build` with JDK 25 or newer for Fabric Loom. The mod targets Java 21.
+
 ### Mod Compatibility
 
-*   JEI / REI / EMI — Full recipe category support
+*   JEI / REI / RRV — Full recipe category support
 *   Jade — Barrel status HUD (brew level, ingredients, next level)
 
 ### License Agreement

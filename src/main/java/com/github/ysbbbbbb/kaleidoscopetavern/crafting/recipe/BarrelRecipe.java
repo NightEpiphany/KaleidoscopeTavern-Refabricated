@@ -1,15 +1,10 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.crafting.recipe;
 
-import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.crafting.container.BarrelRecipeContainer;
-import com.github.ysbbbbbb.kaleidoscopetavern.crafting.serializer.BarrelRecipeSerializer;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.RecipeMatcher;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -50,7 +45,6 @@ public record BarrelRecipe(
         }
         // 否则匹配输入的流体和物品
         return container.getFluid().isSame(this.fluid)
-               && container.hasUnitCount(INGREDIENT_UNIT_COUNT)
                && RecipeMatcher.findMatches(nonEmptyInputs, effectiveIngredients) != null;
     }
 
@@ -58,7 +52,7 @@ public record BarrelRecipe(
     public @NotNull ItemStack assemble(BarrelRecipeContainer container, HolderLookup.@NonNull Provider registries) {
         // 遍历容器，找出数量最少的输入物品数量，作为酿造结果的数量
         // 默认数量为 16，超过这个数量的输入物品不会增加输出物品的数量
-        int count = 16;
+        int count = INGREDIENT_UNIT_COUNT;
         for (ItemStack itemStack : container.getItems()) {
             if (!itemStack.isEmpty()) {
                 count = Math.min(count, itemStack.getCount());
@@ -91,7 +85,7 @@ public record BarrelRecipe(
 
     @Override
     public @NonNull RecipeBookCategory recipeBookCategory() {
-        return Registry.register(BuiltInRegistries.RECIPE_BOOK_CATEGORY, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "barrel"), new RecipeBookCategory());
+        return ModRecipes.BARREL_CATEGORY;
     }
 
     private NonNullList<Ingredient> effectiveIngredients() {

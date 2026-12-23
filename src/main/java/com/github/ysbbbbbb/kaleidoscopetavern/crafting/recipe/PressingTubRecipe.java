@@ -1,10 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.crafting.recipe;
 
-import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -33,7 +29,7 @@ public class PressingTubRecipe extends SingleItemRecipe {
 
     @Override
     public @NonNull RecipeBookCategory recipeBookCategory() {
-        return Registry.register(BuiltInRegistries.RECIPE_BOOK_CATEGORY, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "pressing_tub"), new RecipeBookCategory());
+        return ModRecipes.PRESSING_TUB_CATEGORY;
     }
 
     @Override

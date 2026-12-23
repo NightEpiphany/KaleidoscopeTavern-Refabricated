@@ -78,7 +78,7 @@ dependencies {
 	// REI API for Fabric
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:21.11.814"
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:21.11.814"
-	modCompileOnly "maven.modrinth:rei:21.11.814+fabric-fabric,1.21.11"
+	modCompileOnly "maven.modrinth:nH02ielQ:LI34xEqN" // Trinkets Canary 3.11.1 for 1.21.11
 	modImplementation ("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:21.11.1")
 }
 
@@ -107,7 +107,7 @@ java {
 jar {
 	inputs.property "archivesName", project.base.archivesName
 
-	from("LICENSE") {
+	from(["LICENSE-CODE", "LICENSE-ASSETS"]) {
 		rename { "${it}_${inputs.properties.archivesName}"}
 	}
 }

@@ -4,9 +4,11 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
@@ -102,24 +104,28 @@ public class CustomFluidTank extends SingleVariantStorage<FluidVariant> {
     }
 
     public void readFromNBT(ValueInput input) {
-        if (input.contains(TAG_VARIANT)) {
-            extract(input, TAG_VARIANT);
-        }else {
-            extract(input, TAG_VARIANT_LEGACY);
-        }
-    }
-
-    private void extract(ValueInput input, String tg) {
-        input.read(tg, FluidVariant.CODEC).ifPresent(loadedVariant -> {
-            long loadedAmount = input.getLong(TAG_AMOUNT).orElse(0L);
-            if (loadedAmount <= 0 || loadedVariant.isBlank()) {
-                this.variant = FluidVariant.blank();
-                this.amount = 0;
-                return;
+        variant = FluidVariant.blank();
+        amount = 0;
+        if (input.contains(TAG_VARIANT) || input.contains(TAG_VARIANT_LEGACY)) {
+            String key = input.contains(TAG_VARIANT) ? TAG_VARIANT : TAG_VARIANT_LEGACY;
+            variant = input.read(key, FluidVariant.CODEC).orElse(FluidVariant.blank());
+            amount = input.getLong(TAG_AMOUNT).orElse(0L);
+        } else if (input.contains("fluid")) {
+            // 官方流体槽的存储单位是 mB。
+            ValueInput tank = input.childOrEmpty("fluid");
+            tank = tank.child("Fluid").orElse(tank);
+            Identifier id = Identifier.tryParse(tank.getStringOr("id", tank.getStringOr("FluidName", "")));
+            if (id != null) {
+                variant = BuiltInRegistries.FLUID.getOptional(id).map(FluidVariant::of).orElse(FluidVariant.blank());
+                amount = FluidUtils.toTransferAmount(tank.getIntOr("amount", tank.getIntOr("Amount", 0)));
             }
-            this.variant = loadedVariant;
-            this.amount = Math.min(loadedAmount, this.capacity);
-        });
+        }
+        if (amount <= 0 || variant.isBlank()) {
+            variant = FluidVariant.blank();
+            amount = 0;
+        } else {
+            amount = Math.min(amount, capacity);
+        }
     }
 
     @Deprecated

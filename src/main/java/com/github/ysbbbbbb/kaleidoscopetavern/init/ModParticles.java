@@ -33,19 +33,25 @@ public final class ModParticles {
     public static void registerParticles() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "water_tap_drip"), WATER_TAP_DRIP);
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "lava_tap_drip"), LAVA_TAP_DRIP);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "sakura_incense_particle"), SAKURA_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "pine_incense_particle"), PINE_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "ginkgo_incense_particle"), GINKGO_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "spore_incense_particle"), SPORE_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "catnip_incense_particle"), CATNIP_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "snow_incense_particle"), SNOW_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "butterfly_incense_particle"), BUTTERFLY_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "firefly_incense_particle"), FIREFLY_INCENSE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "pine_incense_large_particle"), PINE_INCENSE_LARGE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "ginkgo_incense_large_particle"), GINKGO_INCENSE_LARGE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "catnip_incense_large_particle"), CATNIP_INCENSE_LARGE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "snow_incense_large_particle"), SNOW_INCENSE_LARGE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "butterfly_incense_large_particle"), BUTTERFLY_INCENSE_LARGE_PARTICLE);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "firefly_incense_large_particle"), FIREFLY_INCENSE_LARGE_PARTICLE);
+        registerIncense("sakura_incense", SAKURA_INCENSE_PARTICLE);
+        registerIncense("pine_incense", PINE_INCENSE_PARTICLE);
+        registerIncense("ginkgo_incense", GINKGO_INCENSE_PARTICLE);
+        registerIncense("spore_incense", SPORE_INCENSE_PARTICLE);
+        registerIncense("catnip_incense", CATNIP_INCENSE_PARTICLE);
+        registerIncense("snow_incense", SNOW_INCENSE_PARTICLE);
+        registerIncense("butterfly_incense", BUTTERFLY_INCENSE_PARTICLE);
+        registerIncense("firefly_incense", FIREFLY_INCENSE_PARTICLE);
+        registerIncense("pine_incense_large", PINE_INCENSE_LARGE_PARTICLE);
+        registerIncense("ginkgo_incense_large", GINKGO_INCENSE_LARGE_PARTICLE);
+        registerIncense("catnip_incense_large", CATNIP_INCENSE_LARGE_PARTICLE);
+        registerIncense("snow_incense_large", SNOW_INCENSE_LARGE_PARTICLE);
+        registerIncense("butterfly_incense_large", BUTTERFLY_INCENSE_LARGE_PARTICLE);
+        registerIncense("firefly_incense_large", FIREFLY_INCENSE_LARGE_PARTICLE);
+    }
+
+    private static void registerIncense(String name, SimpleParticleType particle) {
+        Identifier id = Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, name);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, id, particle);
+        BuiltInRegistries.PARTICLE_TYPE.addAlias(id.withSuffix("_particle"), id);
     }
 }

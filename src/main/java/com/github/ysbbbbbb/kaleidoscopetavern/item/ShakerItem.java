@@ -102,7 +102,9 @@ public class ShakerItem extends BlockItem {
         // 如果有产物，并且点击的是空鸡尾酒杯，尝试倒出
         BlockState rawState = level.getBlockState(pos);
         if (hasResult(stack) && rawState.is(ModBlocks.EMPTY_GLASSWARE)) {
-            pourResult(level, stack, pos, rawState);
+            if (!level.isClientSide()) {
+                pourResult(level, stack, pos, rawState);
+            }
             return InteractionResult.SUCCESS;
         }
 

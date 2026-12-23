@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:item_frame",
-    "minecraft:purple_dye"
+    "#c:dyes/purple"
   ],
   "result": {
     "count": 1,

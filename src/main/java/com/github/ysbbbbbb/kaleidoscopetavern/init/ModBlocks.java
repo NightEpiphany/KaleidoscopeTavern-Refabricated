@@ -128,6 +128,7 @@ public final class ModBlocks {
     public static final Block MONA_LISA_PAINTING = registerBlock("mona_lisa_painting", PaintingBlock::new);
     public static final Block MONDRIAN_PAINTING = registerBlock("mondrian_painting", PaintingBlock::new);
     public static final Block NIGHT_EPIPHANY_PAINTING = registerBlock("night_epiphany_painting", PaintingBlock::new);
+    public static final Block DOBELRING_PAINTING = registerBlock("dobelring_painting", PaintingBlock::new);
 
     // 桌子
     public static final Block TABLE = registerBlock("table", TableBlock::new);
