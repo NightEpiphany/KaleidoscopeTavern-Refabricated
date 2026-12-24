@@ -514,11 +514,11 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         return resultStack;
     }
 
-    private void placeBottleResult(Level level, BlockPos below, BlockState belowState, BottleBlockItem result) {
+    private void placeBottleResult(Level level, BlockPos below, BlockState facingSource, BottleBlockItem result) {
         // 将方块变成对应的酒瓶
         BlockState state = result.getBlock().defaultBlockState();
-        if (state.hasProperty(HORIZONTAL_FACING) && belowState.hasProperty(HORIZONTAL_FACING)) {
-            state = state.setValue(HORIZONTAL_FACING, belowState.getValue(HORIZONTAL_FACING));
+        if (state.hasProperty(HORIZONTAL_FACING) && facingSource.hasProperty(HORIZONTAL_FACING)) {
+            state = state.setValue(HORIZONTAL_FACING, facingSource.getValue(HORIZONTAL_FACING));
         }
         level.setBlockAndUpdate(below, state);
 
@@ -582,7 +582,8 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
 
         BlockState belowState = level.getBlockState(below);
         if (belowState.isAir() && stack.getItem() instanceof BottleBlockItem bottleBlockItem) {
-            this.placeBottleResult(level, below, belowState, bottleBlockItem);
+            // 掉落的空瓶没有朝向，成品瓶正面朝向龙头外侧。
+            this.placeBottleResult(level, below, level.getBlockState(below.above()), bottleBlockItem);
         } else if (belowState.isAir() && stack.getItem() instanceof BlockItem blockItem) {
             this.placeBlockResult(level, below, belowState, blockItem);
         } else {
