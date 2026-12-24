@@ -1,5 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.block.brew;
 
+import com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.ItemUtils;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -9,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -101,9 +103,18 @@ public class BottleBlock extends HorizontalDirectionalBlock implements SimpleWat
     @Override
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
+        BlockPos pos = context.getClickedPos();
+        FluidState fluidState = context.getLevel().getFluidState(pos);
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        // 发射器会直接放置空瓶，接酒时成品继承空瓶朝向。
+        if (this == ModBlocks.EMPTY_BOTTLE && context instanceof DirectionalPlaceContext) {
+            BlockState above = context.getLevel().getBlockState(pos.above());
+            if (above.is(ModBlocks.TAP)) {
+                facing = above.getValue(FACING);
+            }
+        }
         return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(FACING, facing)
                 .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 
