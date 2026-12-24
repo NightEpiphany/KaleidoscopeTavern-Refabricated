@@ -1,0 +1,34 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.red.name",
+  "icon": "kaleidoscope_tavern:sweet_berries_bucket",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:sweet_berries",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.cellar.red.pages.0.text"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:sweet_berries_bucket#4",
+      "second": "minecraft:sweet_berries",
+      "result": "kaleidoscope_tavern:sweet_berry_wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sweet_berry_wine"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:sweet_berries_bucket#4",
+      "second": "minecraft:sugar",
+      "result": "kaleidoscope_tavern:plum_wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.plum_wine"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:sweet_berries_bucket#4",
+      "second": "minecraft:redstone",
+      "result": "kaleidoscope_tavern:red_queen",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.red_queen"
+    }
+  ]
+}

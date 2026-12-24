@@ -1,0 +1,39 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.green_yellow.name",
+  "icon": "kaleidoscope_tavern:green_grape_bucket",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:green_grape_bucket#4",
+      "second": "minecraft:sugar_cane",
+      "third": "minecraft:sugar",
+      "result": "kaleidoscope_tavern:sauvignon_blanc_dry_white",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sauvignon_blanc_dry_white",
+      "title": "patchouli.kaleidoscope_tavern.book.drinks.sauvignon_blanc_dry_white.title"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:green_grape_bucket#4",
+      "second": "minecraft:gunpowder",
+      "third": "minecraft:sugar",
+      "result": "kaleidoscope_tavern:riesling_dry_white",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.riesling_dry_white"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:glow_berries_bucket#4",
+      "second": "minecraft:glow_ink_sac",
+      "result": "kaleidoscope_tavern:luminous_bride",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.luminous_bride"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:glow_berries_bucket#4",
+      "second": "minecraft:glowstone_dust",
+      "result": "kaleidoscope_tavern:glowflower_brew",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.glowflower_brew"
+    }
+  ]
+}

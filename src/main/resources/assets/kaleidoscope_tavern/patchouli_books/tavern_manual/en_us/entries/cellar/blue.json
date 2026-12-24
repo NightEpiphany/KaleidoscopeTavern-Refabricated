@@ -1,0 +1,35 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.blue.name",
+  "icon": "kaleidoscope_tavern:ice_wine",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:ice_grape_bucket#4",
+      "result": "kaleidoscope_tavern:ice_wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.ice_wine"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:ice_grape_bucket#4",
+      "second": "minecraft:ice",
+      "result": "kaleidoscope_tavern:mother_snow",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.mother_snow"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:ice_grape_bucket#4",
+      "second": "minecraft:packed_ice",
+      "result": "kaleidoscope_tavern:polaris_sweet_white",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.polaris_sweet_white"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:ice_grape_bucket#4",
+      "second": "minecraft:blue_ice",
+      "result": "kaleidoscope_tavern:sherry",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sherry"
+    }
+  ]
+}

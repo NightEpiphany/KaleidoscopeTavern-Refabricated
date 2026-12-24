@@ -1,0 +1,31 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.name",
+  "icon": "kaleidoscope_tavern:table",
+  "category": "kaleidoscope_tavern:tavern",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:table,kaleidoscope_tavern:bar_counter",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:white_sofa,kaleidoscope_tavern:white_bar_stool,kaleidoscope_tavern:stepladder",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.pages.1.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:table",
+      "recipe2": "kaleidoscope_tavern:bar_counter"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:white_sofa",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.furniture.pages.3.title",
+      "recipe2": "kaleidoscope_tavern:white_bar_stool"
+    }
+  ]
+}

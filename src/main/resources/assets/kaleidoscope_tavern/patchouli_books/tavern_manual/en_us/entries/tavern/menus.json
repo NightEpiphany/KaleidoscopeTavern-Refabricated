@@ -1,0 +1,18 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.tavern.menus.name",
+  "icon": "kaleidoscope_tavern:chalkboard",
+  "category": "kaleidoscope_tavern:tavern",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:chalkboard",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.menus.pages.0.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:base_sandwich_board",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.menus.pages.1.text"
+    }
+  ]
+}

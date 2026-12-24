@@ -1,0 +1,18 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.vineyard.vines.name",
+  "icon": "kaleidoscope_tavern:grapevine",
+  "category": "kaleidoscope_tavern:vineyard",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:grapevine",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.vines.pages.0.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:trellis",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.vines.pages.1.text"
+    }
+  ]
+}

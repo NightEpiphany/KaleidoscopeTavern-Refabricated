@@ -1,0 +1,19 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.tavern.incense.name",
+  "icon": "kaleidoscope_tavern:sakura_incense",
+  "category": "kaleidoscope_tavern:tavern",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:sakura_incense",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.incense.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:pine_incense,kaleidoscope_tavern:ginkgo_incense,kaleidoscope_tavern:spore_incense,kaleidoscope_tavern:catnip_incense,kaleidoscope_tavern:snow_incense,kaleidoscope_tavern:butterfly_incense,kaleidoscope_tavern:firefly_incense",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.incense.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.incense.pages.1.text"
+    }
+  ]
+}
