@@ -1,7 +1,9 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.client.gui.block;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.deco.TextBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopetavern.network.message.TextOpenS2CMessage;
 import com.github.ysbbbbbb.kaleidoscopetavern.network.message.TextUpdateC2SMessage;
+import com.github.ysbbbbbb.kaleidoscopetavern.network.message.TextUpdateC2SMessage.Action;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.TextAlignment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -11,18 +13,25 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
+import java.util.UUID;
+
 public class TextScreen extends Screen {
+    private static final int KEEP_ALIVE_TICKS = 5 * 20;
     private final TextBlockEntity blockEntity;
+    private final UUID session;
+    private int ticksSinceKeepAlive;
+    private boolean submitted;
 
     private String text;
     private TextAlignment textAlignment;
     private MultiLineEditBox customSetting;
 
-    public TextScreen(TextBlockEntity blockEntity) {
+    public TextScreen(TextBlockEntity blockEntity, TextOpenS2CMessage message) {
         super(Component.literal("Text Edit Screen"));
         this.blockEntity = blockEntity;
-        this.text = blockEntity.getText();
-        this.textAlignment = blockEntity.getTextAlignment();
+        this.session = message.session();
+        this.text = message.text();
+        this.textAlignment = message.textAlignment();
     }
 
     @Override
@@ -99,9 +108,40 @@ public class TextScreen extends Screen {
         this.customSetting.setValue(customSettingValue);
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || blockEntity.isRemoved() || blockEntity.isWaxed()
+                || blockEntity.playerIsTooFarAwayToEdit(client.player.getUUID())) {
+            onClose();
+            return;
+        }
+        if (++ticksSinceKeepAlive >= KEEP_ALIVE_TICKS) {
+            send(Action.KEEP_ALIVE);
+            ticksSinceKeepAlive = 0;
+        }
+    }
+
+    private void send(Action action) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            ClientPlayNetworking.send(new TextUpdateC2SMessage(blockEntity.getBlockPos(), session, action,
+                    action == Action.SAVE ? text : "", textAlignment));
+        }
+    }
+
     private void onDone() {
-        ClientPlayNetworking.send(new TextUpdateC2SMessage(blockEntity.getBlockPos(), text, textAlignment));
-        this.onClose();
+        submitted = true;
+        send(Action.SAVE);
+        onClose();
+    }
+
+    @Override
+    public void removed() {
+        if (!submitted) {
+            send(Action.CANCEL);
+        }
+        super.removed();
     }
 
     @Override
