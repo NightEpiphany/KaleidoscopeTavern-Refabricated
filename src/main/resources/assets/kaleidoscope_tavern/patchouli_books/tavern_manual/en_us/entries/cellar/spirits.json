@@ -1,0 +1,47 @@
+{
+  "sortnum": 5,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.spirits.name",
+  "icon": "kaleidoscope_tavern:vodka",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": {
+        "item": "minecraft:water_bucket",
+        "count": 4
+      },
+      "second": "minecraft:potato",
+      "result": "kaleidoscope_tavern:vodka",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.vodka"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": {
+        "item": "minecraft:water_bucket",
+        "count": 4
+      },
+      "second": "minecraft:wheat",
+      "result": "kaleidoscope_tavern:whiskey",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.whiskey"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": {
+        "item": "minecraft:water_bucket",
+        "count": 4
+      },
+      "second": "minecraft:sugar_cane",
+      "result": "kaleidoscope_tavern:rum",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.rum"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": {
+        "item": "minecraft:lava_bucket",
+        "count": 4
+      },
+      "result": "kaleidoscope_tavern:molotov",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.molotov"
+    }
+  ]
+}

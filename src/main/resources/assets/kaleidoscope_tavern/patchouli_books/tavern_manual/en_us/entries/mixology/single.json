@@ -1,0 +1,40 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.mixology.single.name",
+  "icon": "kaleidoscope_tavern:allium_garden",
+  "category": "kaleidoscope_tavern:mixology",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_light_purple",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_light_purple",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_light_purple",
+      "result": "kaleidoscope_tavern:allium_garden",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.allium_garden"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "result": "kaleidoscope_tavern:bloody_mary",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.bloody_mary"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_gold",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_gold",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_gold",
+      "result": "kaleidoscope_tavern:brass_heart",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.brass_heart"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "result": "kaleidoscope_tavern:emerald",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.emerald"
+    }
+  ]
+}

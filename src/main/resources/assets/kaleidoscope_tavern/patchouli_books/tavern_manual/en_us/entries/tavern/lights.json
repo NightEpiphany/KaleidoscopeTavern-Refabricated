@@ -1,0 +1,20 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.tavern.lights.name",
+  "icon": "kaleidoscope_tavern:bell_pendant_lamp",
+  "category": "kaleidoscope_tavern:tavern",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:string_lights_colorless",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.lights.pages.0.title",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.lights.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:bell_pendant_lamp,kaleidoscope_tavern:yellow_pendant_lamp,kaleidoscope_tavern:blue_pendant_lamp",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.lights.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.lights.pages.1.text"
+    }
+  ]
+}

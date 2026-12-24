@@ -1,0 +1,40 @@
+{
+  "sortnum": 5,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.mixology.specials.name",
+  "icon": "kaleidoscope_tavern:nether_special",
+  "category": "kaleidoscope_tavern:mixology",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_white",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_yellow",
+      "result": "kaleidoscope_tavern:white_lady",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.white_lady"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_blue",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_light_purple",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_white",
+      "result": "kaleidoscope_tavern:depth_charge",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.depth_charge"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_blue",
+      "result": "kaleidoscope_tavern:nether_special",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.nether_special"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_blue",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_blue",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_light_purple",
+      "result": "kaleidoscope_tavern:sculk_special",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sculk_special"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.brewing.sources.name",
+  "icon": "kaleidoscope_tavern:watermelon_juice",
+  "category": "kaleidoscope_tavern:brewing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:watermelon_juice",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.sources.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:bee_nest,minecraft:dragon_head",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.brewing.sources.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.sources.pages.1.text"
+    }
+  ]
+}

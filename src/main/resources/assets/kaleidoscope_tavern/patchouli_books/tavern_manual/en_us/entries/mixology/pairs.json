@@ -1,0 +1,40 @@
+{
+  "sortnum": 4,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.mixology.pairs.name",
+  "icon": "kaleidoscope_tavern:mojito",
+  "category": "kaleidoscope_tavern:mixology",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_white",
+      "result": "kaleidoscope_tavern:grasshopper",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.grasshopper"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_white",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_white",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_green",
+      "result": "kaleidoscope_tavern:mojito",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.mojito"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_red",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_gold",
+      "result": "kaleidoscope_tavern:godfather",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.godfather"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "tag:kaleidoscope_tavern:cocktail_ingredient_yellow",
+      "second": "tag:kaleidoscope_tavern:cocktail_ingredient_yellow",
+      "third": "tag:kaleidoscope_tavern:cocktail_ingredient_gold",
+      "result": "kaleidoscope_tavern:screwdriver",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.screwdriver"
+    }
+  ]
+}
