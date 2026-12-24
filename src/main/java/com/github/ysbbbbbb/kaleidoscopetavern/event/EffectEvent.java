@@ -19,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 public class EffectEvent {
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register(EffectEvent::onLivingDeath);
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(EffectEvent::onLivingHurt);
         PlayerTickEvents.END.register(EffectEvent::playerTicking);
     }
 
@@ -50,7 +49,7 @@ public class EffectEvent {
     /**
      * 摸金校尉：攻击指定类型的生物时，有 30% 概率将目标主手物品耐久降至 1 后卸下掉落。
      */
-    private static void onLivingHurt(LivingEntity livingEntity, DamageSource damageSource, float baseDamageTaken, float damageTaken, boolean blocked) {
+    public static void tryDisarm(LivingEntity livingEntity, DamageSource damageSource) {
         if (livingEntity.level().isClientSide()) {
             return;
         }
@@ -65,7 +64,7 @@ public class EffectEvent {
         }
 
         // 30% 概率触发卸装
-        if (livingEntity.level().getRandom().nextFloat() >= 0.3F) {
+        if (livingEntity.getRandom().nextFloat() >= 0.3F) {
             return;
         }
 
