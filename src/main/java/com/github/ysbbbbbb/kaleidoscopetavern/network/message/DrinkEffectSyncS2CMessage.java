@@ -16,6 +16,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 
+import java.util.ArrayList;
+
 /**
  * 服务端 -> 客户端同步所有 DrinkEffectData 数据
  */
@@ -64,15 +66,16 @@ public class DrinkEffectSyncS2CMessage implements FabricPacket {
     @SuppressWarnings("unused")
     @Environment(EnvType.CLIENT)
     public static void onHandle(DrinkEffectSyncS2CMessage message, LocalPlayer localPlayer, PacketSender packetSender) {
-        DrinkEffectDataReloadListener.INSTANCE.clear();
         ListTag entries = message.data.getList(ENTRIES, Tag.TAG_COMPOUND);
+        var effects = new ArrayList<DrinkEffectData>(entries.size());
         for (int i = 0; i < entries.size(); i++) {
             CompoundTag entry = entries.getCompound(i);
             var result = DrinkEffectData.CODEC.parse(NbtOps.INSTANCE, entry);
-            result.result().ifPresentOrElse(data -> DrinkEffectDataReloadListener.INSTANCE.put(data.item(), data),
+            result.result().ifPresentOrElse(effects::add,
                     () -> result.error().ifPresent(error -> KaleidoscopeTavern.LOGGER.error(
                             "Failed to decode synced drink effect data: {}", error.message())));
         }
+        DrinkEffectDataReloadListener.setClientEffects(effects);
     }
 
     @Override
