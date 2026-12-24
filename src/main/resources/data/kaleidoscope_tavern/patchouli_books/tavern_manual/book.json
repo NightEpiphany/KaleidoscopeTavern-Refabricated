@@ -9,8 +9,10 @@
   "macros": {
     "$(item)": "$(#862645)"
   },
+  "creative_tab": "kaleidoscope_tavern.tavern_main",
   "show_progress": false,
   "text_overflow_mode": "resize",
   "i18n": true,
-  "use_resource_pack": true
+  "use_resource_pack": true,
+  "version": 1
 }
