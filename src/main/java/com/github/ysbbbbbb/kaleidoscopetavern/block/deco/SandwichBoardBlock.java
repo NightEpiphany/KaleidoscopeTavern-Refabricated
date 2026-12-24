@@ -3,6 +3,7 @@ package com.github.ysbbbbbb.kaleidoscopetavern.block.deco;
 import com.github.ysbbbbbb.kaleidoscopetavern.api.client.IModelModifyRotationAfterBake;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.deco.SandwichBoardBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.deco.TextBlockEntity;
+import com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
@@ -24,6 +26,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
@@ -89,6 +93,9 @@ public class SandwichBoardBlock extends BaseEntityBlock implements SimpleWaterlo
             Item item = player.getItemInHand(hand).getItem();
             // 如果在其他变种物品列表中，则变化种类
             if (TRANSFORM_MAP.containsKey(item) && !transformItems.contains(item)) {
+                if (!(level instanceof ServerLevel) || sandwichBlock.hasActiveEditor(level)) {
+                    return InteractionResult.SUCCESS;
+                }
                 BlockState transform = TRANSFORM_MAP.get(item)
                         .defaultBlockState()
                         .setValue(ROTATION, state.getValue(ROTATION))
@@ -153,6 +160,12 @@ public class SandwichBoardBlock extends BaseEntityBlock implements SimpleWaterlo
             }
         }
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NonNull Level level, @NonNull BlockState state, @NonNull BlockEntityType<T> type) {
+        return level instanceof ServerLevel ? createTickerHelper(type, ModBlocks.SANDWICH_BOARD_BE, TextBlockEntity::tick) : null;
     }
 
     @Override
