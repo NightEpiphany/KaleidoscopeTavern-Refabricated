@@ -55,7 +55,8 @@ public class ShakerItem extends BlockItem {
     private static final int STORAGE_SIZE = 3;
 
     public ShakerItem(Properties properties) {
-        super(ModBlocks.SHAKER, properties.stacksTo(1).useBlockDescriptionPrefix());
+        super(ModBlocks.SHAKER, properties.stacksTo(1).useBlockDescriptionPrefix()
+                .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true)));
     }
 
     @Deprecated
