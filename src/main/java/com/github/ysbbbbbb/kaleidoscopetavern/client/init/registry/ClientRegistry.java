@@ -1,5 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.client.init.registry;
 
+import com.github.ysbbbbbb.kaleidoscopetavern.api.event.PlayerLeftClickEvent;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.animation.ShakerAnimation;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.gui.overlay.ShakerOverlay;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.init.ClientSetupEvent;
@@ -40,6 +41,7 @@ public final class ClientRegistry {
     }
 
     private static void events() {
+        PlayerLeftClickEvent.register();
         ShakerOverlay.register();
     }
 
