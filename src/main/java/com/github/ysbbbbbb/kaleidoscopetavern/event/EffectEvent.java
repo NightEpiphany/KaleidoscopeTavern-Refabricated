@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class EffectEvent {
     public static void register() {
-        ServerLivingEntityEvents.ALLOW_DEATH.register(EffectEvent::onLivingDeath);
+        ServerLivingEntityEvents.AFTER_DEATH.register(EffectEvent::onLivingDeath);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(EffectEvent::onLivingHurt);
         PlayerTickEvent.END.register(EffectEvent::playerTicking);
     }
@@ -87,24 +87,22 @@ public class EffectEvent {
     }
 
 
-    private static boolean onLivingDeath(LivingEntity livingEntity, DamageSource damageSource, float v) {
+    private static void onLivingDeath(LivingEntity livingEntity, DamageSource damageSource) {
         if (livingEntity.level().isClientSide) {
-            return true;
+            return;
         }
 
         @Nullable Entity source = damageSource.getEntity();
 
         if (!(source instanceof LivingEntity living) || !living.hasEffect(ModEffects.BLOODY_MARY)) {
-            return true;
+            return;
         }
         if (livingEntity == living) {
-            return true;
+            return;
         }
         int healAmount = (int) Math.floor(livingEntity.getMaxHealth() / 3.0f);
         if (healAmount > 0) {
             living.heal(healAmount);
-            return false;
         }
-        return true;
     }
 }
