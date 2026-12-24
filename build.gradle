@@ -15,6 +15,10 @@ loom {
 }
 
 repositories {
+    maven {
+        url = "https://maven.createmod.net/"
+        content { includeGroup "net.createmod.ponder" }
+    }
 	maven {
 		name = "Ladysnake Libs"
 		url = 'https://maven.ladysnake.org/releases'
@@ -54,6 +58,9 @@ repositories {
 }
 
 dependencies {
+    modCompileOnly("net.createmod.ponder:ponder-fabric:1.0.92+mc1.21.1") {
+        transitive = false
+    }
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
