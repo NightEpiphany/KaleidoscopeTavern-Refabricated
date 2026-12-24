@@ -1,0 +1,18 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.brewing.bottling.name",
+  "icon": "kaleidoscope_tavern:tap",
+  "category": "kaleidoscope_tavern:brewing",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:tap",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.bottling.pages.0.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:empty_bottle",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.bottling.pages.1.text"
+    }
+  ]
+}

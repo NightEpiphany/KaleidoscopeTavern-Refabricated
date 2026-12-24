@@ -1,0 +1,19 @@
+{
+  "sortnum": 3,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.vineyard.varieties.name",
+  "icon": "kaleidoscope_tavern:ice_grape",
+  "category": "kaleidoscope_tavern:vineyard",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:grape,kaleidoscope_tavern:ice_grape,kaleidoscope_tavern:gold_grape",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.vineyard.varieties.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.varieties.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:green_grape",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.varieties.pages.1.text"
+    }
+  ]
+}

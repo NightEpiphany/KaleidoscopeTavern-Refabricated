@@ -1,0 +1,20 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.mixology.timing.name",
+  "icon": "kaleidoscope_tavern:signature_cocktail",
+  "category": "kaleidoscope_tavern:mixology",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:signature_cocktail",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.mixology.timing.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.mixology.timing.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:mystery_cocktail",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.mixology.timing.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.mixology.timing.pages.1.text"
+    }
+  ]
+}

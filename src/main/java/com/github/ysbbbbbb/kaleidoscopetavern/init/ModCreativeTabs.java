@@ -1,8 +1,10 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.init;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
+import com.github.ysbbbbbb.kaleidoscopetavern.compat.patchouli.PatchouliCompat;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.BottleBlockItem;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -27,7 +29,10 @@ public final class ModCreativeTabs {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAVERN_MAIN_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("item_group.kaleidoscope_tavern.tavern_main.name"))
                 .icon(() -> BuiltInRegistries.ITEM.getValue(MAIN_ICON_ID).getDefaultInstance())
-                .displayItems((par, output) -> {
+                .displayItems((_, output) -> {
+                    if (FabricLoader.getInstance().isModLoaded(PatchouliCompat.ID)) {
+                        PatchouliCompat.addBookToCreativeTab(output);
+                    }
                     output.accept(ModItems.GRAPEVINE);
                     output.accept(ModItems.GRAPE);
                     output.accept(ModItems.ICE_GRAPE);

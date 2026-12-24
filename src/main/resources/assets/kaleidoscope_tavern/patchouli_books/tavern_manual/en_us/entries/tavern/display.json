@@ -1,0 +1,30 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.tavern.display.name",
+  "icon": "kaleidoscope_tavern:bar_cabinet",
+  "category": "kaleidoscope_tavern:tavern",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:bar_cabinet,kaleidoscope_tavern:glass_bar_cabinet,kaleidoscope_tavern:cellar_cabinet",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.display.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.display.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:holder,kaleidoscope_tavern:tilted_rack,kaleidoscope_tavern:circular_rack,kaleidoscope_tavern:glassware_holder",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.tavern.display.name",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.tavern.display.pages.1.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:bar_cabinet",
+      "recipe2": "kaleidoscope_tavern:cellar_cabinet"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:tilted_rack",
+      "recipe2": "kaleidoscope_tavern:circular_rack"
+    }
+  ]
+}
