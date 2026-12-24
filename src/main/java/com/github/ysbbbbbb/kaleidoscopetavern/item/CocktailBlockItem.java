@@ -117,7 +117,7 @@ public class CocktailBlockItem extends GlasswareBlockItem implements IHasContain
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        DrinkEffectData effectData = DrinkEffectDataReloadListener.INSTANCE.get(stack.getItem());
+        DrinkEffectData effectData = DrinkEffectDataReloadListener.getClientEffect(stack.getItem());
         if (effectData == null || effectData.effects().isEmpty()) {
             return;
         }

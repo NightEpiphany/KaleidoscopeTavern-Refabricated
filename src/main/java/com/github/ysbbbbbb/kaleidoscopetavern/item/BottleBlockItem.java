@@ -114,7 +114,7 @@ public class BottleBlockItem extends BlockItem {
             Component brewLevelText = Component.translatable("message.kaleidoscope_tavern.barrel.brew_level.%d".formatted(brewLevel));
             tooltip.add(Component.translatable("tooltip.kaleidoscope_tavern.bottle_block.brew_level", brewLevelText).withStyle(ChatFormatting.GRAY));
 
-            DrinkEffectData effectData = DrinkEffectDataReloadListener.INSTANCE.get(stack.getItem());
+            DrinkEffectData effectData = DrinkEffectDataReloadListener.getClientEffect(stack.getItem());
             if (effectData == null) {
                 return;
             }
@@ -124,7 +124,7 @@ public class BottleBlockItem extends BlockItem {
             }
 
             List<MobEffectInstance> effectsShow = Lists.newArrayList();
-            for (DrinkEffectData.Entry entry : effects.get(brewLevel - 1)) {
+            for (DrinkEffectData.Entry entry : effects.get(Math.min(brewLevel, effects.size()) - 1)) {
                 if (entry.probability() >= 1.0F) {
                     Holder<MobEffect> effect = entry.effect();
                     int duration = entry.duration() * 20;

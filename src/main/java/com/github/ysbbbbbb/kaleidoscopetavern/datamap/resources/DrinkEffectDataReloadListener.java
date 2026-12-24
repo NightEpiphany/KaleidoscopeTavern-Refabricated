@@ -2,7 +2,6 @@ package com.github.ysbbbbbb.kaleidoscopetavern.datamap.resources;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.datamap.data.DrinkEffectData;
-import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -14,13 +13,30 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 
 @MethodsReturnNonnullByDefault
 public class DrinkEffectDataReloadListener extends SimpleJsonResourceReloadListener implements IdentifiableResourceReloadListener {
-    public static final Map<Item, DrinkEffectData> INSTANCE = Maps.newHashMap();
+    public static final Map<Item, DrinkEffectData> INSTANCE = new HashMap<>();
     private static final Gson GSON = new GsonBuilder().create();
+
+    private static volatile Map<Item, DrinkEffectData> clientEffects = Map.of();
+
+    public static void setClientEffects(Collection<DrinkEffectData> entries) {
+        Map<Item, DrinkEffectData> updated = new HashMap<>();
+        for (DrinkEffectData entry : entries) {
+            updated.put(entry.item().value(), entry);
+        }
+        clientEffects = Map.copyOf(updated);
+    }
+
+    public static @Nullable DrinkEffectData getClientEffect(Item item) {
+        return clientEffects.get(item);
+    }
 
     public DrinkEffectDataReloadListener() {
         super(GSON, "datamap/drink_effect");
