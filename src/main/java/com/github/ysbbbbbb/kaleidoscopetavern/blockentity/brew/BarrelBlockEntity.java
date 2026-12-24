@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
@@ -621,20 +622,12 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
     @Override
     protected void loadAdditional(@NonNull ValueInput valueInput) {
         super.loadAdditional(valueInput);
-        if (valueInput.contains(INGREDIENT_ITEMS_KEY) || valueInput.contains(INGREDIENT_SIZE_KEY)) {
-            this.ingredient.deserializeNBT(valueInput, INGREDIENT_ITEMS_KEY, INGREDIENT_SIZE_KEY);
-        } else {
-            this.ingredient.deserializeNBT(valueInput);
-        }
-        this.normalizeIngredientInventory();
-        if (valueInput.contains(OUTPUT_ITEMS_KEY) || valueInput.contains(OUTPUT_SIZE_KEY)) {
-            this.output.deserializeNBT(valueInput, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY);
-        } else {
-            this.output.deserializeNBT(valueInput);
-        }
         this.fluid.readFromNBT(valueInput);
         this.open = valueInput.getBooleanOr("open", true);
         this.brewLevel = BottleBlockItem.clampBrewLevel(valueInput.getIntOr("brew_level", BREWING_NOT_STARTED));
+        loadInventory(valueInput, ingredient, MAX_ITEM_SLOTS, INGREDIENT_ITEMS_KEY, INGREDIENT_SIZE_KEY,
+                "ingredient", !isBrewing());
+        loadInventory(valueInput, output, 1, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY, "output", isBrewing());
         this.brewTime = valueInput.getIntOr("brew_time", -1);
         this.recipeId = valueInput.getString("recipe_id").map(Identifier::parse).orElse(null);
         this.recipeHolder = null;
@@ -737,30 +730,32 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         return this.recipeId;
     }
 
-    private void normalizeIngredientInventory() {
-        int currentSlots = this.ingredient.getSlots();
-        if (currentSlots == MAX_ITEM_SLOTS) {
-            for (int i = 0; i < currentSlots; i++) {
-                ItemStack slot = this.ingredient.getStackInSlot(i);
-                int limit = this.ingredient.getSlotLimit(i);
-                if (!slot.isEmpty() && slot.getCount() > limit) {
-                    this.ingredient.setStackInSlot(i, slot.copyWithCount(limit));
+    private void loadInventory(ValueInput input, ItemStackHandler inventory, int slots, String itemsKey,
+                               String sizeKey, String legacyKey, boolean active) {
+        inventory.setSize(slots);
+        // 早期存档分别使用子标签，或共用根级 Items。只有当前酿造阶段对应的库存能读取根级列表。
+        if (!input.contains(itemsKey) && !input.contains(sizeKey)) {
+            if (input.contains(legacyKey)) {
+                input = input.childOrEmpty(legacyKey);
+            } else if (!active) {
+                return;
+            }
+            itemsKey = "Items";
+        }
+
+        for (ItemStackWithSlot entry : input.listOrEmpty(itemsKey, ItemStackWithSlot.CODEC)) {
+            ItemStack stack = entry.stack();
+            if (inventory == output) {
+                // 成品数量表示剩余份数，旧 Size 不能扩展输出槽。
+                if (entry.slot() == 0) {
+                    output.setStackInSlot(0, stack);
                 }
+            } else if (entry.isValidInContainer(slots) && ingredient.getStackInSlot(entry.slot()).isEmpty()
+                    && stack.getCount() <= ingredient.getSlotLimit(entry.slot())) {
+                ingredient.setStackInSlot(entry.slot(), stack);
+            } else {
+                ItemUtils.insertItem(ingredient, stack, false);
             }
-            return;
-        }
-
-        ItemStack[] oldStacks = new ItemStack[currentSlots];
-        for (int i = 0; i < currentSlots; i++) {
-            oldStacks[i] = this.ingredient.getStackInSlot(i).copy();
-        }
-
-        this.ingredient.setSize(MAX_ITEM_SLOTS);
-        for (ItemStack oldStack : oldStacks) {
-            if (oldStack.isEmpty()) {
-                continue;
-            }
-            ItemUtils.insertItem(this.ingredient, oldStack, false);
         }
     }
 
