@@ -1,10 +1,13 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.init;
 
+import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.*;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.PortHelper;
+import net.fabricmc.fabric.api.registry.VillagerInteractionRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -125,12 +128,15 @@ public final class ModItems {
     public static final Item BLOODY_MARY = registerItemViaBlock(ModBlocks.BLOODY_MARY, CocktailBlockItem::new);
     public static final Item SCULK_SPECIAL = registerItemViaBlock(ModBlocks.SCULK_SPECIAL, CocktailBlockItem::new);
     // 葡萄
-    public static final Item GRAPE = registerItem("grape", p -> new TooltipItem(p.food(ModFoods.GRAPE), "tooltip.kaleidoscope_tavern.grape"));
-    public static final Item ICE_GRAPE = registerItem("ice_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE), "tooltip.kaleidoscope_tavern.ice_grape"));
-    public static final Item GOLD_GRAPE = registerItem("gold_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE), "tooltip.kaleidoscope_tavern.gold_grape"));
-    public static final Item GREEN_GRAPE = registerItem("green_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE), "tooltip.kaleidoscope_tavern.green_grape"));
+    public static final Item GRAPE = registerItem("grape", p -> new TooltipItem(p.food(ModFoods.GRAPE).compostable(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), "tooltip.kaleidoscope_tavern.grape"));
+    public static final Item ICE_GRAPE = registerItem("ice_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE).compostable(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), "tooltip.kaleidoscope_tavern.ice_grape"));
+    public static final Item GOLD_GRAPE = registerItem("gold_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE).compostable(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), "tooltip.kaleidoscope_tavern.gold_grape"));
+    public static final Item GREEN_GRAPE = registerItem("green_grape", p -> new TooltipItem(p.food(ModFoods.GRAPE).compostable(ContextIntProviders.COMPOSTABLE_LOW_MEDIUM), "tooltip.kaleidoscope_tavern.green_grape"));
     // 野生葡萄藤
-    public static final Item GRAPEVINE = registerItem("grapevine", s -> new GrapevineItem(s.cookingFuel(ContextIntProviders.COOKING_TIME_BAMBOO)));
+    public static final Item GRAPEVINE = registerItem("grapevine", s -> new GrapevineItem(s
+            .cookingFuel(ContextIntProviders.COOKING_TIME_BAMBOO)
+            .compostable(ResourceKey.create(Registries.CONTEXT_INT_PROVIDER,
+                    Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "compostable/grapevine")))));
     // 黑板
     public static final Item CHALKBOARD = registerItem("chalkboard", p -> new BlockItem(ModBlocks.CHALKBOARD, p.useBlockDescriptionPrefix()));
     public static final Item BELL_PENDANT_LAMP = registerItem("bell_pendant_lamp", p -> new BlockItem(ModBlocks.BELL_PENDANT_LAMP, p.useBlockDescriptionPrefix()));
@@ -210,7 +216,11 @@ public final class ModItems {
     public static final Item SWEET_BERRIES_BUCKET = registerItem("sweet_berries_bucket", p -> new JuiceBucketItem(ModFluids.SWEET_BERRIES_JUICE, p));
     public static final Item GLOW_BERRIES_BUCKET = registerItem("glow_berries_bucket", p -> new JuiceBucketItem(ModFluids.GLOW_BERRIES_JUICE, p));
     public static void registerItems() {
-
+        VillagerInteractionRegistries.registerCompostable(GRAPEVINE);
+        VillagerInteractionRegistries.registerCompostable(GRAPE);
+        VillagerInteractionRegistries.registerCompostable(ICE_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GOLD_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GREEN_GRAPE);
     }
 
     @SuppressWarnings("deprecation")
