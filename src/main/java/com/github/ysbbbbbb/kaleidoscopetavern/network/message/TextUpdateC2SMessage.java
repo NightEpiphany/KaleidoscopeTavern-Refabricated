@@ -12,17 +12,25 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-public record TextUpdateC2SMessage(BlockPos pos, String text,
-                                   TextAlignment textAlignment) implements FabricPacket {
+import java.util.UUID;
+
+public record TextUpdateC2SMessage(
+        BlockPos pos, UUID session, Action action, String text, TextAlignment textAlignment
+) implements FabricPacket {
+    public enum Action { SAVE, CANCEL, KEEP_ALIVE }
+
     public static final PacketType<TextUpdateC2SMessage> TYPE = PacketType.create(NetworkHandler.TEXT_UPDATE_C2S_PACKET, TextUpdateC2SMessage::new);
 
     public TextUpdateC2SMessage(FriendlyByteBuf buf) {
-        this(buf.readBlockPos(), buf.readUtf(2048), buf.readEnum(TextAlignment.class));
+        this(buf.readBlockPos(), buf.readUUID(), buf.readEnum(Action.class),
+                buf.readUtf(2048), buf.readEnum(TextAlignment.class));
     }
 
     @Override
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeBlockPos(this.pos);
+        friendlyByteBuf.writeUUID(this.session);
+        friendlyByteBuf.writeEnum(this.action);
         friendlyByteBuf.writeUtf(this.text, 2048);
         friendlyByteBuf.writeEnum(this.textAlignment);
     }
@@ -43,15 +51,15 @@ public record TextUpdateC2SMessage(BlockPos pos, String text,
             return;
         }
         if (level.getBlockEntity(pos) instanceof TextBlockEntity textBlock) {
-            if (textBlock.isWaxed()) {
+            if (!textBlock.validateEditor(sender, message.session()) || message.action() == Action.KEEP_ALIVE) {
                 return;
             }
-            if (textBlock.playerIsTooFarAwayToEdit(sender.getUUID())) {
-                return;
+            textBlock.setPlayerWhoMayEdit(null);
+            if (message.action() == Action.SAVE) {
+                textBlock.setText(message.text());
+                textBlock.setTextAlignment(message.textAlignment());
+                textBlock.refresh();
             }
-            textBlock.setText(message.text());
-            textBlock.setTextAlignment(message.textAlignment());
-            textBlock.refresh();
         }
     }
 }

@@ -2,6 +2,7 @@ package com.github.ysbbbbbb.kaleidoscopetavern.network.message;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.deco.TextBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.client.gui.block.TextScreen;
+import com.github.ysbbbbbb.kaleidoscopetavern.util.TextAlignment;
 import com.github.ysbbbbbb.kaleidoscopetavern.network.NetworkHandler;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,16 +18,23 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public record TextOpenS2CMessage(BlockPos pos) implements FabricPacket {
+import java.util.UUID;
+
+public record TextOpenS2CMessage(
+        BlockPos pos, UUID session, String text, TextAlignment textAlignment
+) implements FabricPacket {
     public static final PacketType<TextOpenS2CMessage> TYPE = PacketType.create(NetworkHandler.TEXT_OPEN_S2C_PACKET, TextOpenS2CMessage::new);
 
     public TextOpenS2CMessage(FriendlyByteBuf buf) {
-        this(buf.readBlockPos());
+        this(buf.readBlockPos(), buf.readUUID(), buf.readUtf(2048), buf.readEnum(TextAlignment.class));
     }
 
     @Override
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(pos);
+        friendlyByteBuf.writeBlockPos(this.pos);
+        friendlyByteBuf.writeUUID(this.session);
+        friendlyByteBuf.writeUtf(this.text, 2048);
+        friendlyByteBuf.writeEnum(this.textAlignment);
     }
 
     @Override
@@ -57,7 +65,7 @@ public record TextOpenS2CMessage(BlockPos pos) implements FabricPacket {
             if (textBlock.playerIsTooFarAwayToEdit(player.getUUID())) {
                 return;
             }
-            mc.setScreen(new TextScreen(textBlock));
+            mc.setScreen(new TextScreen(textBlock, message));
         }
     }
 }

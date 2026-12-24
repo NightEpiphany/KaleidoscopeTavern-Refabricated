@@ -18,8 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 
 public class NetworkHandler {
-    public static final ResourceLocation TEXT_UPDATE_C2S_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "text_update");
-    public static final ResourceLocation TEXT_OPEN_S2C_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "text_open");
+    public static final ResourceLocation TEXT_UPDATE_C2S_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "text_update_v2");
+    public static final ResourceLocation TEXT_OPEN_S2C_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "text_open_v2");
     public static final ResourceLocation DRINK_EFFECT_SYNC_S2C_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "drink_effect_sync");
     public static final ResourceLocation CLEAR_SHAKER_S2C_PACKET = new ResourceLocation(KaleidoscopeTavern.MOD_ID, "clear_shaker");
 

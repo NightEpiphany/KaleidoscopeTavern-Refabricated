@@ -26,10 +26,15 @@ import org.jspecify.annotations.NonNull;
 import java.util.UUID;
 
 public abstract class TextBlockEntity extends BaseBlockEntity {
+    private static final int EDIT_TIMEOUT_TICKS = 30 * 20;
+
     /**
      * 正在编辑这个写字板的玩家的 UUID
      */
     protected @Nullable UUID playerWhoMayEdit = null;
+    private @Nullable UUID editSession;
+    private long editExpiresAt;
+
     /**
      * 这个写字板上的文本内容，默认为空字符串
      */
@@ -57,10 +62,28 @@ public abstract class TextBlockEntity extends BaseBlockEntity {
 
     @SuppressWarnings("unused")
     public static void tick(Level level, BlockPos pos, BlockState state, TextBlockEntity be) {
-        UUID uuid = be.getPlayerWhoMayEdit();
-        if (uuid != null && be.playerIsTooFarAwayToEdit(uuid)) {
-            be.setPlayerWhoMayEdit(null);
+        be.releaseExpiredEditor(level.getGameTime());
+    }
+
+    private void releaseExpiredEditor(long now) {
+        if (playerWhoMayEdit != null && (now >= editExpiresAt || isWaxed() || playerIsTooFarAwayToEdit(playerWhoMayEdit))) {
+            setPlayerWhoMayEdit(null);
         }
+    }
+
+    public boolean hasActiveEditor(Level level) {
+        releaseExpiredEditor(level.getGameTime());
+        return playerWhoMayEdit != null;
+    }
+
+    public boolean validateEditor(ServerPlayer player, UUID session) {
+        long now = player.level().getGameTime();
+        releaseExpiredEditor(now);
+        if (!player.getUUID().equals(playerWhoMayEdit) || !session.equals(editSession)) {
+            return false;
+        }
+        editExpiresAt = now + EDIT_TIMEOUT_TICKS;
+        return true;
     }
 
     public static InteractionResult onItemUse(Level level, TextBlockEntity textBlock, Player player, InteractionHand hand) {
@@ -75,6 +98,10 @@ public abstract class TextBlockEntity extends BaseBlockEntity {
         if (textBlock.isWaxed()) {
             level.playSound(null, pos, SoundEvents.WAXED_SIGN_INTERACT_FAIL, SoundSource.BLOCKS);
             return InteractionResult.PASS;
+        }
+
+        if (!(level instanceof ServerLevel) || textBlock.hasActiveEditor(level)) {
+            return InteractionResult.SUCCESS;
         }
 
         ItemStack itemInHand = player.getItemInHand(hand);
@@ -130,8 +157,14 @@ public abstract class TextBlockEntity extends BaseBlockEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (player instanceof ServerPlayer serverPlayer) {
-            ServerPlayNetworking.send(serverPlayer, new TextOpenS2CMessage(pos));
+        if (player instanceof ServerPlayer serverPlayer
+                && ServerPlayNetworking.canSend(serverPlayer, TextOpenS2CMessage.TYPE)) {
+            UUID session = UUID.randomUUID();
+            textBlock.setPlayerWhoMayEdit(player.getUUID());
+            textBlock.editSession = session;
+            textBlock.editExpiresAt = level.getGameTime() + EDIT_TIMEOUT_TICKS;
+            ServerPlayNetworking.send(serverPlayer, new TextOpenS2CMessage(
+                    pos, session, textBlock.getText(), textBlock.getTextAlignment()));
         }
         return InteractionResult.SUCCESS;
     }
@@ -168,7 +201,7 @@ public abstract class TextBlockEntity extends BaseBlockEntity {
             return true;
         }
         Player player = this.level.getPlayerByUUID(id);
-        if (player == null) {
+        if (player == null || !player.isAlive() || player.isRemoved()) {
             return true;
         }
         BlockPos pos = this.getBlockPos();
@@ -182,6 +215,9 @@ public abstract class TextBlockEntity extends BaseBlockEntity {
 
     public void setPlayerWhoMayEdit(@Nullable UUID playerWhoMayEdit) {
         this.playerWhoMayEdit = playerWhoMayEdit;
+        if (playerWhoMayEdit == null) {
+            editSession = null;
+        }
     }
 
     public String getText() {
