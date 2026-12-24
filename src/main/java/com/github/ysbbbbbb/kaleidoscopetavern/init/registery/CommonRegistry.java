@@ -21,6 +21,7 @@ import com.github.ysbbbbbb.kaleidoscopetavern.network.NetworkHandler;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.event.IKTEvent;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Blocks;
@@ -106,6 +107,7 @@ public final class CommonRegistry {
 
 
     public static void storageRegister() {
+        FluidStorage.SIDED.registerForBlockEntity((tub, side) -> tub.getFluid(), ModBlocks.PRESSING_TUB_BE);
         ItemStorage.SIDED.registerForBlockEntity(
                 PressingTubBlockEntity::getItemStorage,
                 ModBlocks.PRESSING_TUB_BE
