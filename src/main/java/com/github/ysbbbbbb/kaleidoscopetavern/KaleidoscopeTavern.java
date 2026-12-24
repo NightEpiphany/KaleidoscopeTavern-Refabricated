@@ -28,5 +28,6 @@ public final class KaleidoscopeTavern implements ModInitializer {
 		ModCreativeTabs.registerTabs();
 		ModParticles.registerParticles();
 		ModSounds.registerSounds();
+		ModTreeDecoratorTypes.register();
 	}
 }
