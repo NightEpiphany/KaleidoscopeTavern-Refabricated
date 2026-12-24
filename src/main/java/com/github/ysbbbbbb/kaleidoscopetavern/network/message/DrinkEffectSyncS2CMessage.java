@@ -42,9 +42,6 @@ public record DrinkEffectSyncS2CMessage(List<DrinkEffectData> entries) implement
     @SuppressWarnings("unused")
     @Environment(EnvType.CLIENT)
     public static void onHandle(DrinkEffectSyncS2CMessage message, ClientPlayNetworking.Context context) {
-        DrinkEffectDataReloadListener.INSTANCE.clear();
-        for (DrinkEffectData data : message.entries()) {
-            DrinkEffectDataReloadListener.INSTANCE.put(data.item(), data);
-        }
+        DrinkEffectDataReloadListener.setClientEffects(message.entries());
     }
 }
