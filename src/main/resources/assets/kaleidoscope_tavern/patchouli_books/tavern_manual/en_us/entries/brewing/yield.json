@@ -1,0 +1,18 @@
+{
+  "sortnum": 1,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.brewing.yield.name",
+  "icon": "kaleidoscope_tavern:brandy",
+  "category": "kaleidoscope_tavern:brewing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:brandy",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.yield.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:vinegar",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.yield.pages.1.text"
+    }
+  ]
+}

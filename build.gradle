@@ -77,7 +77,7 @@ dependencies {
 	modImplementation files('libs/cardinal-components-entity-6.1.0.jar')
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	
+	modImplementation "vazkii.patchouli:Patchouli:1.21.1-93-FABRIC"
 }
 
 processResources {

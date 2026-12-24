@@ -31,14 +31,15 @@
 		"kaleidoscope_tavern.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.3",
+		"fabricloader": ">=0.19.5",
 		"minecraft": "~1.21.1",
 		"java": ">=21",
-		"fabric-api": "*",
+		"fabric-api": ">=0.116.7",
 		"forgeconfigapiport": "*"
 	},
 	"suggests": {
 		"jei": "*",
+		"patchouli": "*",
 		"trinkets": "*"
 	},
 	"breaks": {

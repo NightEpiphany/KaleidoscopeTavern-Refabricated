@@ -1,0 +1,47 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.purple.name",
+  "icon": "kaleidoscope_tavern:wine",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:grape_bucket",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.cellar.purple.pages.0.text"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:grape_bucket#4",
+      "result": "kaleidoscope_tavern:wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.wine"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:grape_bucket#4",
+      "second": "minecraft:sugar",
+      "result": "kaleidoscope_tavern:champagne",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.champagne"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:grape_bucket#4",
+      "second": "minecraft:apple",
+      "result": "kaleidoscope_tavern:brandy",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.brandy"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:grape_bucket#4",
+      "second": "minecraft:sweet_berries",
+      "result": "kaleidoscope_tavern:carignan",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.carignan"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:grape_bucket#4",
+      "second": "minecraft:pink_petals",
+      "result": "kaleidoscope_tavern:sakura_wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sakura_wine"
+    }
+  ]
+}

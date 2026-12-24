@@ -1,0 +1,17 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.brewing.barrel.name",
+  "icon": "kaleidoscope_tavern:barrel",
+  "category": "kaleidoscope_tavern:brewing",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:barrel",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.barrel.pages.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.barrel.pages.1.text"
+    }
+  ]
+}
