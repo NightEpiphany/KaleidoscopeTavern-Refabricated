@@ -1,0 +1,16 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.brewing.aging.name",
+  "icon": "kaleidoscope_tavern:wine",
+  "category": "kaleidoscope_tavern:brewing",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.aging.pages.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.brewing.aging.pages.1.text"
+    }
+  ]
+}

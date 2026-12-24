@@ -1,0 +1,36 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.cellar.gold.name",
+  "icon": "kaleidoscope_tavern:gold_grape_bucket",
+  "category": "kaleidoscope_tavern:cellar",
+  "pages": [
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:gold_grape_bucket#4",
+      "second": "minecraft:iron_nugget",
+      "result": "kaleidoscope_tavern:miners_star",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.miners_star"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:gold_grape_bucket#4",
+      "second": "minecraft:honeycomb",
+      "result": "kaleidoscope_tavern:honey_wine",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.honey_wine"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:gold_grape_bucket#4",
+      "second": "minecraft:gold_nugget",
+      "result": "kaleidoscope_tavern:madame_shexiang",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.madame_shexiang"
+    },
+    {
+      "type": "kaleidoscope_tavern:drink",
+      "base": "kaleidoscope_tavern:gold_grape_bucket#4",
+      "second": "minecraft:blaze_powder",
+      "result": "kaleidoscope_tavern:sunset_glow",
+      "text": "patchouli.kaleidoscope_tavern.book.drinks.sunset_glow"
+    }
+  ]
+}
