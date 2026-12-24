@@ -2,6 +2,8 @@ package com.github.ysbbbbbb.kaleidoscopetavern.init;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.*;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
+import net.fabricmc.fabric.api.registry.VillagerInteractionRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -389,5 +391,16 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "riesling_dry_white"), RIESLING_DRY_WHITE);
         Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "luminous_bride"), LUMINOUS_BRIDE);
         Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "glowflower_brew"), GLOWFLOWER_BREW);
+
+        CompostingChanceRegistry.INSTANCE.add(GRAPEVINE, 0.25F);
+        CompostingChanceRegistry.INSTANCE.add(GRAPE, 0.5F);
+        CompostingChanceRegistry.INSTANCE.add(ICE_GRAPE, 0.5F);
+        CompostingChanceRegistry.INSTANCE.add(GOLD_GRAPE, 0.5F);
+        CompostingChanceRegistry.INSTANCE.add(GREEN_GRAPE, 0.5F);
+        VillagerInteractionRegistries.registerCompostable(GRAPEVINE);
+        VillagerInteractionRegistries.registerCompostable(GRAPE);
+        VillagerInteractionRegistries.registerCompostable(ICE_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GOLD_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GREEN_GRAPE);
     }
 }
