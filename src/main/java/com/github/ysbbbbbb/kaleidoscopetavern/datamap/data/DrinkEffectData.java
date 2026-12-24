@@ -10,7 +10,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -29,20 +28,11 @@ public record DrinkEffectData(Item item, List<List<Entry>> effects) {
             Codec.list(Codec.list(Entry.ENTRY_CODEC)).fieldOf("effects").forGetter(DrinkEffectData::effects)
     ).apply(instance, DrinkEffectData::new));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, DrinkEffectData> STREAM_CODEC = new StreamCodec<>() {
-        @Override
-        public @NotNull DrinkEffectData decode(@NonNull RegistryFriendlyByteBuf buf) {
-            Holder<Item> item = ByteBufCodecs.holderRegistry(Registries.ITEM).decode(buf);
-            List<List<Entry>> effects = Entry.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()).decode(buf);
-            return new DrinkEffectData(item.value(), effects);
-        }
-
-        @Override
-        public void encode(@NonNull RegistryFriendlyByteBuf buf, DrinkEffectData data) {
-            ByteBufCodecs.holderRegistry(Registries.ITEM).encode(buf, Holder.direct(data.item()));
-            Entry.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()).encode(buf, data.effects());
-        }
-    };
+    public static final StreamCodec<RegistryFriendlyByteBuf, DrinkEffectData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.registry(Registries.ITEM), DrinkEffectData::item,
+            Entry.STREAM_CODEC.apply(ByteBufCodecs.list()).apply(ByteBufCodecs.list()), DrinkEffectData::effects,
+            DrinkEffectData::new
+    );
 
     /**
      * 具体每个效果条目
