@@ -1,0 +1,18 @@
+{
+  "sortnum": 2,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.vineyard.growing.name",
+  "icon": "kaleidoscope_tavern:trellis",
+  "category": "kaleidoscope_tavern:vineyard",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:trellis",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.growing.pages.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:honeycomb",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.growing.pages.1.text"
+    }
+  ]
+}

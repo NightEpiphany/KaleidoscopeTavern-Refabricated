@@ -1,0 +1,19 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.mixology.shaking.name",
+  "icon": "kaleidoscope_tavern:shaker",
+  "category": "kaleidoscope_tavern:mixology",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:shaker",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.mixology.shaking.pages.0.text"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "kaleidoscope_tavern:empty_glassware",
+      "title": "patchouli.kaleidoscope_tavern.book.entries.mixology.shaking.pages.1.title",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.mixology.shaking.pages.1.text"
+    }
+  ]
+}

@@ -90,13 +90,10 @@ dependencies {
 	modImplementation(include("io.github.fabricators_of_create.Porting-Lib:loot:2.3.15+1.20.1"))
 	modImplementation(include("io.github.fabricators_of_create.Porting-Lib:transfer:2.3.15+1.20.1"))
 	modImplementation(include("io.github.fabricators_of_create.Porting-Lib:base:2.3.15+1.20.1"))
-	//implementation("com.terraformersmc:modmenu:${project.modmenu_version}")
 	modImplementation "maven.modrinth:jade:${project.jade_version}"
 	modImplementation("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}")
 	// Mezz config
 	modImplementation "maven.modrinth:7tEfOcA7:QWDa9IUZ"
-	//modCompileOnly "dev.emi:emi-fabric:1.1.24+1.20.1:api"
-	//modCompileOnly "dev.emi:emi-fabric:1.1.24+1.20.1"
 	modCompileOnly "maven.modrinth:emi:${emi_version}"
 	modCompileOnly "maven.modrinth:dragonlib:uz4tlLzk"
 	//Create
@@ -109,6 +106,7 @@ dependencies {
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:12.1.785"
 	modCompileOnly "maven.modrinth:rei:12.1.785+fabric-fabric,1.20.1"
 	modCompileOnly "dev.emi:trinkets:3.7.2"
+	modImplementation "vazkii.patchouli:Patchouli:1.20.1-85-FABRIC"
 	modImplementation ("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:8.0.3")
 }
 

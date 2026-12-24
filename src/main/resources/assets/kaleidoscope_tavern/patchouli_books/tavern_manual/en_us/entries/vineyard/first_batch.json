@@ -1,0 +1,17 @@
+{
+  "sortnum": 0,
+  "name": "patchouli.kaleidoscope_tavern.book.entries.vineyard.first_batch.name",
+  "icon": "kaleidoscope_tavern:wine",
+  "category": "kaleidoscope_tavern:vineyard",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kaleidoscope_tavern:wine",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.first_batch.pages.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "patchouli.kaleidoscope_tavern.book.entries.vineyard.first_batch.pages.1.text"
+    }
+  ]
+}
