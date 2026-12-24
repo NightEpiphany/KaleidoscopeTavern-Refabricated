@@ -13,21 +13,27 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.UUID;
+
 public record TextUpdateC2SMessage(
-        BlockPos pos, String text,
-        TextAlignment textAlignment
+        BlockPos pos, UUID session, Action action, String text, TextAlignment textAlignment
 ) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<TextUpdateC2SMessage> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "text_update"));
+    public enum Action { SAVE, CANCEL, KEEP_ALIVE }
+
+    public static final CustomPacketPayload.Type<TextUpdateC2SMessage> TYPE = new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(KaleidoscopeTavern.MOD_ID, "text_update_v2"));
 
     public static final StreamCodec<FriendlyByteBuf, TextUpdateC2SMessage> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public @NotNull TextUpdateC2SMessage decode(FriendlyByteBuf buf) {
-            return new TextUpdateC2SMessage(buf.readBlockPos(), buf.readUtf(2048), buf.readEnum(TextAlignment.class));
+            return new TextUpdateC2SMessage(buf.readBlockPos(), buf.readUUID(), buf.readEnum(Action.class),
+                    buf.readUtf(2048), buf.readEnum(TextAlignment.class));
         }
 
         @Override
         public void encode(FriendlyByteBuf buf, TextUpdateC2SMessage msg) {
             buf.writeBlockPos(msg.pos());
+            buf.writeUUID(msg.session());
+            buf.writeEnum(msg.action());
             buf.writeUtf(msg.text(), 2048);
             buf.writeEnum(msg.textAlignment());
         }
@@ -46,15 +52,15 @@ public record TextUpdateC2SMessage(
                 return;
             }
             if (level.getBlockEntity(pos) instanceof TextBlockEntity textBlock) {
-                if (textBlock.isWaxed()) {
+                if (!textBlock.validateEditor(sender, message.session()) || message.action() == Action.KEEP_ALIVE) {
                     return;
                 }
-                if (textBlock.playerIsTooFarAwayToEdit(sender.getUUID())) {
-                    return;
+                textBlock.setPlayerWhoMayEdit(null);
+                if (message.action() == Action.SAVE) {
+                    textBlock.setText(message.text());
+                    textBlock.setTextAlignment(message.textAlignment());
+                    textBlock.refresh();
                 }
-                textBlock.setText(message.text());
-                textBlock.setTextAlignment(message.textAlignment());
-                textBlock.refresh();
             }
         }
     }
