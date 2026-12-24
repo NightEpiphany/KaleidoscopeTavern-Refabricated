@@ -35,8 +35,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
@@ -413,7 +411,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
      * @param tapPos 水龙头所处的位置
      */
     @Override
-    public boolean canTapExtract(Level level, BlockPos tapPos, LivingEntity user) {
+    public boolean canTapExtract(Level level, BlockPos tapPos, @Nullable LivingEntity user) {
         // 检查是否处于酿造状态
         if (!this.isBrewing()) {
             this.tip(user, "tap_extract_not_brewing");
@@ -424,28 +422,30 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             this.tip(user, "tap_extract_empty");
             return false;
         }
-        // 先检查水龙头下方是否是合法容器
-        Block below = level.getBlockState(tapPos.below()).getBlock();
-        if (below == Blocks.AIR) {
-            this.tip(user, "tap_extract_empty_container");
-            return false;
-        }
-        // 容器必须是 BlockItem
-        if (!(below.asItem() instanceof BlockItem blockItem)) {
-            this.tip(user, "tap_extract_invalid_container");
-            return false;
-        }
+        Ingredient carrier;
         if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-            return below == ModBlocks.EMPTY_BOTTLE;
+            carrier = Ingredient.of(ModItems.EMPTY_BOTTLE);
+        } else {
+            if (!(level instanceof ServerLevel serverLevel)) {
+                return false;
+            }
+            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
+            if (holder == null) {
+                return false;
+            }
+            carrier = holder.value().carrier();
         }
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return false;
+        BlockState below = level.getBlockState(tapPos.below());
+        if (matchesPlacedCarrier(below, carrier) || this.findCarrierEntity(level, tapPos, carrier) != null) {
+            return true;
         }
-        RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-        if (holder == null) {
-            return false;
-        }
-        return holder.value().carrier().test(blockItem.getDefaultInstance());
+        this.tip(user, below.isAir() ? "tap_extract_empty_container" : "tap_extract_invalid_container");
+        return false;
+    }
+
+    private static boolean matchesPlacedCarrier(BlockState state, Ingredient carrier) {
+        ItemStack stack = state.getBlock().asItem().getDefaultInstance();
+        return !stack.isEmpty() && carrier.test(stack);
     }
 
     @Override
@@ -462,30 +462,16 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         event.post();
         this.freeTapConsumption = event.isFreeConsumption();
         try {
-            BlockPos below = tapPos.below();
-            BlockState belowState = level.getBlockState(below);
-            // 酿醋
-            if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-                this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
-                return;
-            }
             if (!(level instanceof ServerLevel serverLevel)) {
                 return;
             }
-            // 查询配方
             RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
             if (holder == null) {
-                if (belowState.is(ModBlocks.EMPTY_BOTTLE)) {
-                    // 没有找到配方，变成醋
-                    this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
-                }
+                this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
                 return;
             }
-            BarrelRecipe barrelRecipe = holder.value();
-            ItemStack belowStack = belowState.getBlock().asItem().getDefaultInstance();
-            if (barrelRecipe.carrier().test(belowStack)) {
-                this.transform(level, tapPos, barrelRecipe.carrier(), barrelRecipe.result().getDefaultInstance());
-            }
+            BarrelRecipe recipe = holder.value();
+            this.transform(level, tapPos, recipe.carrier(), recipe.result().getDefaultInstance());
         } finally {
             this.freeTapConsumption = false;
         }
@@ -586,7 +572,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             return;
         }
 
-        ItemStack carrierStack = carrierEntity.getItem();
+        ItemStack carrierStack = carrierEntity.getItem().copy();
         carrierStack.shrink(1);
         if (carrierStack.isEmpty()) {
             carrierEntity.discard();
@@ -620,8 +606,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
     private void transform(Level level, BlockPos tapPos, Ingredient carrier, ItemStack result) {
         BlockPos below = tapPos.below();
         BlockState belowState = level.getBlockState(below);
-        ItemStack belowStack = belowState.getBlock().asItem().getDefaultInstance();
-        if (!belowStack.isEmpty() && carrier.test(belowStack)) {
+        if (matchesPlacedCarrier(belowState, carrier)) {
             this.transformPlacedCarrier(level, below, belowState, result);
             return;
         }
