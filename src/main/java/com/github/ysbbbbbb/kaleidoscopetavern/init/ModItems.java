@@ -2,6 +2,8 @@ package com.github.ysbbbbbb.kaleidoscopetavern.init;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.item.*;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.PortHelper;
+import net.fabricmc.fabric.api.registry.CompostableRegistry;
+import net.fabricmc.fabric.api.registry.VillagerInteractionRegistries;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -209,7 +211,16 @@ public final class ModItems {
     public static final Item SWEET_BERRIES_BUCKET = registerItem("sweet_berries_bucket", p -> new JuiceBucketItem(ModFluids.SWEET_BERRIES_JUICE, p));
     public static final Item GLOW_BERRIES_BUCKET = registerItem("glow_berries_bucket", p -> new JuiceBucketItem(ModFluids.GLOW_BERRIES_JUICE, p));
     public static void registerItems() {
-
+        CompostableRegistry.INSTANCE.add(GRAPEVINE, 0.25F);
+        CompostableRegistry.INSTANCE.add(GRAPE, 0.5F);
+        CompostableRegistry.INSTANCE.add(ICE_GRAPE, 0.5F);
+        CompostableRegistry.INSTANCE.add(GOLD_GRAPE, 0.5F);
+        CompostableRegistry.INSTANCE.add(GREEN_GRAPE, 0.5F);
+        VillagerInteractionRegistries.registerCompostable(GRAPEVINE);
+        VillagerInteractionRegistries.registerCompostable(GRAPE);
+        VillagerInteractionRegistries.registerCompostable(ICE_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GOLD_GRAPE);
+        VillagerInteractionRegistries.registerCompostable(GREEN_GRAPE);
     }
 
     @SuppressWarnings("deprecation")
