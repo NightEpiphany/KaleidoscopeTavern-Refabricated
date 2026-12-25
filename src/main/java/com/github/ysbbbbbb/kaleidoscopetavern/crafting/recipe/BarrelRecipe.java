@@ -4,8 +4,8 @@ import com.github.ysbbbbbb.kaleidoscopetavern.crafting.container.BarrelRecipeCon
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.RecipeMatcher;
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -21,7 +21,6 @@ import java.util.List;
  * @param fluid       酒桶输入的流体，只能有一个流体输入
  * @param carrier     酒桶的容器，可以是放在龙头下方的方块，也可以是龙头下方的掉落物
  * @param result      酒桶的输出物品，只能有一个输出
- * @param resultCount 单次酿造的输出基数
  * @param unitTime    酿造单位时间，单位为 tick。<br>
  *                    酿造会分多个阶段，每个阶段会持续 n * unitTime tick。<br>
  *                    n 为当前阶段数（从 1 开始）。例如，unitTime 为 100，则第一阶段持续 100 tick，第二阶段持续 200 tick，以此类推
@@ -30,8 +29,7 @@ public record BarrelRecipe(
         NonNullList<Ingredient> ingredients,
         Fluid fluid,
         Ingredient carrier,
-        Item result,
-        int resultCount,
+        ItemStackTemplate result,
         int unitTime
 ) implements Recipe<BarrelRecipeContainer> {
     public static final int INGREDIENT_UNIT_COUNT = 16;
@@ -60,12 +58,13 @@ public record BarrelRecipe(
                 count = Math.min(count, itemStack.getCount());
             }
         }
-        int baseCount = Math.max(1, this.resultCount);
-        int outputCount = Math.min(this.result.getDefaultMaxStackSize(), count * baseCount);
-        return new ItemStack(this.result, outputCount);
+        return this.createResult(count);
     }
 
-
+    public ItemStack createResult(int count) {
+        // 酒桶记录整批产量，出酒时逐件取出。直接创建整批模板会因超过物品堆叠上限而返回空物品。
+        return this.result.withCount(1).create().copyWithCount(count);
+    }
 
     @Override
     public boolean isSpecial() {

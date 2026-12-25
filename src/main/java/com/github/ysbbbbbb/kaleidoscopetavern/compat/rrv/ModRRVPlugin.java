@@ -35,7 +35,7 @@ public class ModRRVPlugin implements ReliableRecipeViewerClientPlugin {
                     BuiltInRegistries.ITEM.getValueOrThrow(recipe.fluid().getBucket())
             ));
             ingredients.addAll(recipe.ingredients());
-            recipeList.add(new BarrelViewRecipe(holder.id().identifier(), ItemStackTemplate.fromNonEmptyStack(recipe.result().getDefaultInstance()), ingredients, recipe.carrier()));
+            recipeList.add(new BarrelViewRecipe(holder.id().identifier(), recipe.result().withCount(1), ingredients, recipe.carrier()));
         });
     }
 

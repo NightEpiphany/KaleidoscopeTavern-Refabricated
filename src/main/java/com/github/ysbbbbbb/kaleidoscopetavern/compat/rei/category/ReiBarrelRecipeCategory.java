@@ -125,7 +125,7 @@ public class ReiBarrelRecipeCategory implements DisplayCategory<ReiBarrelRecipeC
             )));
             recipe.ingredients().stream().map(i -> ReiUtil.ofIngredient(i, 16)).forEach(inputs::add);
             EntryIngredient carrier = holder.value().carrier().isEmpty() ? EntryIngredient.empty() : ReiUtil.ofIngredient(holder.value().carrier());
-            List<EntryIngredient> outputs = List.of(ReiUtil.ofItemStack(recipe.result().getDefaultInstance().copyWithCount(16)));
+            List<EntryIngredient> outputs = List.of(ReiUtil.ofItemStack(recipe.createResult(BarrelRecipe.INGREDIENT_UNIT_COUNT)));
 
             registry.add(new BarrelRecipeDisplay(holder.id().identifier(), inputs, outputs, carrier, holder.value().unitTime()));
         });
@@ -161,7 +161,7 @@ public class ReiBarrelRecipeCategory implements DisplayCategory<ReiBarrelRecipeC
         }
 
         public BarrelRecipeDisplay(RecipeHolder<BarrelRecipe> holder) {
-            this(holder.id().identifier(), ReiUtil.ofIngredients(holder.value().ingredients(), holder.value().fluid()), ReiUtil.ofItemStacks(holder.value().result().getDefaultInstance()), ReiUtil.ofIngredient(holder.value().carrier()), holder.value().unitTime());
+            this(holder.id().identifier(), ReiUtil.ofIngredients(holder.value().ingredients(), holder.value().fluid()), ReiUtil.ofItemStacks(holder.value().createResult(BarrelRecipe.INGREDIENT_UNIT_COUNT)), ReiUtil.ofIngredient(holder.value().carrier()), holder.value().unitTime());
         }
 
         public EntryIngredient getCarrier() {
