@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:item_frame",
-    "minecraft:white_dye"
+    "#c:dyes/white"
   ],
   "result": {
     "count": 1,
