@@ -1,7 +1,6 @@
 package com.github.ysbbbbbb.kaleidoscopetavern.blockentity.brew;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.api.blockentity.IPressingTub;
-import com.github.ysbbbbbb.kaleidoscopetavern.block.brew.PressingTubBlock;
 import com.github.ysbbbbbb.kaleidoscopetavern.blockentity.BaseBlockEntity;
 import com.github.ysbbbbbb.kaleidoscopetavern.crafting.recipe.PressingTubRecipe;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModBlocks;
@@ -519,11 +518,7 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
 
     @Override
     public @Nullable Storage<ItemVariant> getItemStorage(@Nullable Direction side) {
-        if (side == null || side.getAxis().isVertical()) {
-            return Storage.empty();
-        }
-        Direction facing = getBlockState().getValue(PressingTubBlock.FACING);
-        if (side == facing) {
+        if (side != null && side.getAxis().isVertical()) {
             return Storage.empty();
         }
         return InventoryStorage.of(this, side);
