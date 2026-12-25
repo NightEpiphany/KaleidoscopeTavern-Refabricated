@@ -522,9 +522,6 @@ public class PressingTubBlockEntity extends BaseBlockEntity implements IPressing
 
     @Override
     public @Nullable Storage<ItemVariant> getItemStorage(@Nullable Direction side) {
-        if (side == Direction.DOWN) {
-            return Storage.empty();
-        }
         return InventoryStorage.of(this, side);
     }
 }
