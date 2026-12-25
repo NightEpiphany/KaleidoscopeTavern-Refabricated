@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:item_frame",
-    "minecraft:light_blue_dye"
+    "#c:dyes/light_blue"
   ],
   "result": {
     "count": 1,
