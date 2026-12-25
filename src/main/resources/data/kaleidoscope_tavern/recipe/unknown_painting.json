@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:item_frame",
-    "minecraft:yellow_dye"
+    "#c:dyes/yellow"
   ],
   "result": {
     "count": 1,
