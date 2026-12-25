@@ -2,9 +2,8 @@ package com.github.ysbbbbbb.kaleidoscopetavern.datagen.recipe;
 
 import com.github.ysbbbbbb.kaleidoscopetavern.datagen.builder.PressingTubBuilder;
 import com.github.ysbbbbbb.kaleidoscopetavern.init.ModFluids;
-import com.github.ysbbbbbb.kaleidoscopetavern.init.ModItems;
+import com.github.ysbbbbbb.kaleidoscopetavern.init.tag.TagCommon;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.world.item.Items;
 
@@ -18,7 +17,7 @@ public class PressingTubRecipeProvider extends ModRecipeProvider {
     @Override
     public void buildRecipes(Consumer<FinishedRecipe> consumer) {
         PressingTubBuilder.builder()
-                .setIngredient(ModItems.GRAPE)
+                .setIngredient(TagCommon.FRUITS_GRAPES)
                 .setFluid(ModFluids.GRAPE_JUICE)
                 .save(consumer);
 
