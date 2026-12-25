@@ -84,7 +84,7 @@ public class BarrelRecipeCategory implements IRecipeCategory<RecipeHolder<Barrel
         builder.addSlot(RecipeIngredientRole.INPUT, 84, 117)
                 .add(recipe.carrier());
 
-        ItemStack outputStack = recipe.result().getDefaultInstance().copyWithCount(16);
+        ItemStack outputStack = recipe.createResult(BarrelRecipe.INGREDIENT_UNIT_COUNT);
         builder.addSlot(RecipeIngredientRole.OUTPUT, 152, 86)
                 .add(outputStack);
     }
