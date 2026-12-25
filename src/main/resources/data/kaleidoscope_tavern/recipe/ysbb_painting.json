@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     "minecraft:item_frame",
-    "minecraft:lime_dye"
+    "#c:dyes/lime"
   ],
   "result": {
     "count": 1,
