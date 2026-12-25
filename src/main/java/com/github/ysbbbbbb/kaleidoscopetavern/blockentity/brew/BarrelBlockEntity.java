@@ -19,9 +19,11 @@ import com.github.ysbbbbbb.kaleidoscopetavern.util.neo.ItemStackHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +35,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -100,7 +101,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
      * 缓存的配方 ID，没有任何酿造配方时，为 null，主要通过它读取容器信息和酿造时间
      */
     private @Nullable Identifier recipeId = null;
-    private @Nullable RecipeHolder<BarrelRecipe> recipeHolder = null;
 
     public BarrelBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.BARREL_BE, pos, state);
@@ -161,7 +161,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 ItemStack assemble = recipe.assemble(container);
                 output.setStackInSlot(0, assemble);
                 recipeId = holder.id().identifier();
-                recipeHolder = holder;
                 brewLevel = BREWING_STARTED;
                 brewTime = this.getBrewTimeForLevel();
                 this.clearItemsAndFluid();
@@ -171,7 +170,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 ItemStack assemble = new ItemStack(ModItems.VINEGAR, 16);
                 output.setStackInSlot(0, assemble);
                 recipeId = BarrelRecipeSerializer.EMPTY_RECIPE_ID;
-                recipeHolder = null;
                 brewLevel = BREWING_STARTED;
                 brewTime = this.getBrewTimeForLevel();
                 this.clearItemsAndFluid();
@@ -189,9 +187,9 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             return -1;
         }
         if (this.level instanceof ServerLevel serverLevel) {
-            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-            if (holder != null) {
-                return holder.value().unitTime() * this.brewLevel;
+            BarrelRecipe recipe = this.resolveRecipe(serverLevel);
+            if (recipe != null) {
+                return recipe.unitTime() * this.brewLevel;
             }
         }
         return BarrelRecipeSerializer.DEFAULT_UNIT_TIME * this.brewLevel;
@@ -239,21 +237,14 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         return true;
     }
 
-    private @Nullable RecipeHolder<BarrelRecipe> resolveRecipeHolder(ServerLevel serverLevel) {
+    private @Nullable BarrelRecipe resolveRecipe(ServerLevel serverLevel) {
         if (this.recipeId == null || this.recipeId.equals(BarrelRecipeSerializer.EMPTY_RECIPE_ID)) {
-            this.recipeHolder = null;
             return null;
         }
-        if (this.recipeHolder != null && this.recipeHolder.id().identifier().equals(this.recipeId)) {
-            return this.recipeHolder;
-        }
-        this.recipeHolder = serverLevel.recipeAccess().getSynchronizedRecipes()
-                .getAllOfType(ModRecipes.BARREL_RECIPE)
-                .stream()
-                .filter(holder -> holder.id().identifier().equals(this.recipeId))
-                .findFirst()
-                .orElse(null);
-        return this.recipeHolder;
+        // 数据包重载可能替换同 ID 的配方，按需从当前配方管理器读取。
+        var key = ResourceKey.create(Registries.RECIPE, this.recipeId);
+        var holder = serverLevel.recipeAccess().byKey(key).orElse(null);
+        return holder != null && holder.value() instanceof BarrelRecipe recipe ? recipe : null;
     }
 
     @Override
@@ -430,11 +421,11 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             if (!(level instanceof ServerLevel serverLevel)) {
                 return false;
             }
-            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-            if (holder == null) {
+            BarrelRecipe recipe = this.resolveRecipe(serverLevel);
+            if (recipe == null) {
                 return false;
             }
-            carrier = holder.value().carrier();
+            carrier = recipe.carrier();
         }
         BlockState below = level.getBlockState(tapPos.below());
         if (matchesPlacedCarrier(below, carrier) || this.findCarrierEntity(level, tapPos, carrier) != null) {
@@ -466,12 +457,11 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             if (!(level instanceof ServerLevel serverLevel)) {
                 return;
             }
-            RecipeHolder<BarrelRecipe> holder = this.resolveRecipeHolder(serverLevel);
-            if (holder == null) {
+            BarrelRecipe recipe = this.resolveRecipe(serverLevel);
+            if (recipe == null) {
                 this.transform(level, tapPos, Ingredient.of(ModItems.EMPTY_BOTTLE), ModItems.VINEGAR.getDefaultInstance());
                 return;
             }
-            BarrelRecipe recipe = holder.value();
             this.transform(level, tapPos, recipe.carrier(), recipe.result().withCount(1).create());
         } finally {
             this.freeTapConsumption = false;
@@ -616,8 +606,10 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 "ingredient", !isBrewing());
         loadInventory(valueInput, output, 1, OUTPUT_ITEMS_KEY, OUTPUT_SIZE_KEY, "output", isBrewing());
         this.brewTime = valueInput.getIntOr("brew_time", -1);
-        this.recipeId = valueInput.getString("recipe_id").map(Identifier::parse).orElse(null);
-        this.recipeHolder = null;
+        this.recipeId = valueInput.getString("recipe_id")
+                .filter(id -> !id.isBlank())
+                .map(Identifier::tryParse)
+                .orElse(null);
     }
 
     @Override
@@ -629,7 +621,9 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         valueOutput.putBoolean("open", this.open);
         valueOutput.putInt("brew_level", this.getBrewLevel());
         valueOutput.putInt("brew_time", this.brewTime);
-        valueOutput.putString("recipe_id", this.recipeId == null ? "" : this.recipeId.toString());
+        if (this.recipeId != null) {
+            valueOutput.putString("recipe_id", this.recipeId.toString());
+        }
     }
 
     public void tip(@Nullable LivingEntity entity, String key) {
