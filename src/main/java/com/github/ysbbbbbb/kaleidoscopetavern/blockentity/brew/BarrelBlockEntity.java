@@ -393,7 +393,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         this.output.deserializeNBT(tag.getCompound("output"));
         this.fluid.readFromNBT(tag.getCompound("fluid"));
         this.open = tag.getBoolean("open");
-        this.brewLevel = tag.getInt("brew_level");
+        this.brewLevel = BottleBlockItem.clampBrewLevel(tag.getInt("brew_level"));
 
         if (tag.contains("recipe_id")) {
             this.recipeId = new ResourceLocation(tag.getString("recipe_id"));
@@ -411,7 +411,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         tag.put("output", this.output.serializeNBT());
         tag.put("fluid", this.fluid.writeToNBT(new CompoundTag()));
         tag.putBoolean("open", this.open);
-        tag.putInt("brew_level", this.brewLevel);
+        tag.putInt("brew_level", this.getBrewLevel());
 
         if (this.recipeId != null) {
             tag.putString("recipe_id", this.recipeId.toString());
@@ -728,7 +728,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
 
     @Override
     public int getBrewLevel() {
-        return brewLevel;
+        return BottleBlockItem.clampBrewLevel(this.brewLevel);
     }
 
     @Override
@@ -749,7 +749,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
 
     @Deprecated
     public void setBrewLevel(int brewLevel) {
-        this.brewLevel = brewLevel;
+        this.brewLevel = BottleBlockItem.clampBrewLevel(brewLevel);
     }
 
     @Deprecated
