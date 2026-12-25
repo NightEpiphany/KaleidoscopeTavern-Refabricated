@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.NotNull;
@@ -35,14 +35,6 @@ public class BarrelRecipeSerializer  {
         return nonnull;
     }
 
-    private record RecipeResult(Item item, int count) {
-    }
-
-    private static final MapCodec<RecipeResult> RESULT_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(RecipeResult::item),
-            Codec.INT.optionalFieldOf("count", 1).forGetter(RecipeResult::count)
-    ).apply(instance, RecipeResult::new));
-
     private static final MapCodec<BarrelRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Ingredient.CODEC.listOf().xmap(
                     BarrelRecipeSerializer::normalizeIngredients,
@@ -50,10 +42,9 @@ public class BarrelRecipeSerializer  {
             ).optionalFieldOf("ingredients", NonNullList.create()).forGetter(BarrelRecipe::ingredients),
             BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(BarrelRecipe::fluid),
             Ingredient.CODEC.fieldOf("carrier").forGetter(BarrelRecipe::carrier),
-            RESULT_CODEC.fieldOf("result").forGetter(recipe -> new RecipeResult(recipe.result(), recipe.resultCount())),
+            ItemStackTemplate.CODEC.fieldOf("result").forGetter(BarrelRecipe::result),
             Codec.INT.optionalFieldOf("unit_time", DEFAULT_UNIT_TIME).forGetter(BarrelRecipe::unitTime)
-    ).apply(instance, (ingredients, fluid, carrier, result, unitTime) ->
-            new BarrelRecipe(ingredients, fluid, carrier, result.item(), result.count(), unitTime)));
+    ).apply(instance, BarrelRecipe::new));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, BarrelRecipe> STREAM_CODEC = new StreamCodec<>() {
         @Override
@@ -69,11 +60,9 @@ public class BarrelRecipeSerializer  {
             Identifier fluidId = buf.readIdentifier();
             Fluid fluid = Objects.requireNonNull(BuiltInRegistries.FLUID.getValue(fluidId));
             Ingredient carrier = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-            Identifier resultId = buf.readIdentifier();
-            Item result = Objects.requireNonNull(BuiltInRegistries.ITEM.getValue(resultId));
-            int resultCount = buf.readVarInt();
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
             int unitTime = buf.readVarInt();
-            return new BarrelRecipe(ingredients, fluid, carrier, result, resultCount, unitTime);
+            return new BarrelRecipe(ingredients, fluid, carrier, result, unitTime);
         }
 
         @Override
@@ -86,9 +75,7 @@ public class BarrelRecipeSerializer  {
             Identifier fluidId = BuiltInRegistries.FLUID.getKey(recipe.fluid());
             buf.writeIdentifier(Objects.requireNonNull(fluidId));
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.carrier());
-            Identifier resultId = BuiltInRegistries.ITEM.getKey(recipe.result());
-            buf.writeIdentifier(Objects.requireNonNull(resultId));
-            buf.writeVarInt(recipe.resultCount());
+            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result());
             buf.writeVarInt(recipe.unitTime());
         }
     };

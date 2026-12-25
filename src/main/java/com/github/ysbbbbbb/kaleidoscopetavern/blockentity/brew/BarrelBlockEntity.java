@@ -472,7 +472,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
                 return;
             }
             BarrelRecipe recipe = holder.value();
-            this.transform(level, tapPos, recipe.carrier(), recipe.result().getDefaultInstance());
+            this.transform(level, tapPos, recipe.carrier(), recipe.result().withCount(1).create());
         } finally {
             this.freeTapConsumption = false;
         }
@@ -489,33 +489,21 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
     private ItemStack extractOneOutput(ItemStack result) {
         if (this.freeTapConsumption) {
             this.freeTapConsumption = false;
-            ItemStack resultStack = result.copy();
-            resultStack.setCount(1);
-            if (resultStack.getItem() instanceof BottleBlockItem bottleBlockItem) {
-                resultStack = bottleBlockItem.getFilledStack(this.getBrewLevel());
+        } else {
+            if (output.extractItem(0, 1, false).isEmpty()) {
+                return ItemStack.EMPTY;
             }
-            return resultStack;
-        }
-
-        // 取出一个成品，仅用于计数，实际产物由配方 result 决定
-        ItemStack stack = output.extractItem(0, 1, false);
-        if (!stack.isEmpty()) {
-            // 刷新状态
             this.refresh();
         }
 
-        if (stack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        ItemStack resultStack = result.copy();
-        resultStack.setCount(1);
-        if (resultStack.getItem() instanceof BottleBlockItem bottleBlockItem) {
-            resultStack = bottleBlockItem.getFilledStack(this.getBrewLevel());
+        ItemStack resultStack = result.copyWithCount(1);
+        if (resultStack.getItem() instanceof BottleBlockItem) {
+            BottleBlockItem.setBrewLevel(resultStack, this.getBrewLevel());
         }
         return resultStack;
     }
 
-    private void placeBottleResult(Level level, BlockPos below, BlockState facingSource, BottleBlockItem result) {
+    private void placeBottleResult(Level level, BlockPos below, BlockState facingSource, BottleBlockItem result, ItemStack filledStack) {
         // 将方块变成对应的酒瓶
         BlockState state = result.getBlock().defaultBlockState();
         if (state.hasProperty(HORIZONTAL_FACING) && facingSource.hasProperty(HORIZONTAL_FACING)) {
@@ -524,7 +512,6 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         level.setBlockAndUpdate(below, state);
 
         // 存入对应等级的酒类
-        ItemStack filledStack = result.getFilledStack(this.getBrewLevel());
         if (level.getBlockEntity(below) instanceof DrinkBlockEntity drinkBlock) {
             drinkBlock.addItem(filledStack);
         }
@@ -556,7 +543,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
             return;
         }
         if (stack.getItem() instanceof BottleBlockItem bottleBlockItem) {
-            this.placeBottleResult(level, below, belowState, bottleBlockItem);
+            this.placeBottleResult(level, below, belowState, bottleBlockItem, stack);
         } else if (stack.getItem() instanceof BlockItem blockItem) {
             this.placeBlockResult(level, below, belowState, blockItem);
         } else {
@@ -584,7 +571,7 @@ public class BarrelBlockEntity extends BaseBlockEntity implements IBarrel {
         BlockState belowState = level.getBlockState(below);
         if (belowState.isAir() && stack.getItem() instanceof BottleBlockItem bottleBlockItem) {
             // 掉落的空瓶没有朝向，成品瓶正面朝向龙头外侧。
-            this.placeBottleResult(level, below, level.getBlockState(below.above()), bottleBlockItem);
+            this.placeBottleResult(level, below, level.getBlockState(below.above()), bottleBlockItem, stack);
         } else if (belowState.isAir() && stack.getItem() instanceof BlockItem blockItem) {
             this.placeBlockResult(level, below, belowState, blockItem);
         } else {
