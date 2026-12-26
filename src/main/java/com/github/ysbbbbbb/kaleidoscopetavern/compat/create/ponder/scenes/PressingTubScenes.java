@@ -247,7 +247,7 @@ public class PressingTubScenes {
         scene.overlay().showControls(tub.blockSurface(Direction.UP), Pointing.DOWN, 20).rightClick().withItem(new ItemStack(Items.BUCKET));
         scene.idle(5);
         tub.modifyBlockEntity(PressingTubBlockEntity.class, (be) -> {
-            be.getFluid().drain(1000, CustomFluidTank.FluidAction.EXECUTE);
+            be.getFluid().drain(be.getFluid().getCapacityTransfer(), CustomFluidTank.FluidAction.EXECUTE);
             be.refresh();
         });
         scene.idle(25);
