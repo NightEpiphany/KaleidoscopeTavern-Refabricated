@@ -75,7 +75,7 @@ public class BarrelScenes {
         scene.overlay().showControls(barrelTop.blockSurface(Direction.UP), Pointing.DOWN, 35).rightClick().withItem(grapeBucket.copy());
         scene.idle(5);
         barrel.modifyBlockEntity(BarrelBlockEntity.class, (be) -> {
-            be.getFluid().fill(FluidVariant.of(ModFluids.GRAPE_JUICE), 4000, CustomFluidTank.FluidAction.EXECUTE);
+            be.getFluid().fill(FluidVariant.of(ModFluids.GRAPE_JUICE), be.getFluid().getCapacityTransfer(), CustomFluidTank.FluidAction.EXECUTE);
             be.refresh();
         });
         scene.idle(50);
